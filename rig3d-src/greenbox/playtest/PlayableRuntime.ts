@@ -120,6 +120,8 @@ async function main (): Promise<void> {
   const end = (): void => { origin = null; move.set(0, 0); knob.style.display = 'none'; dot.style.transform = '' }
   renderer.domElement.addEventListener('pointerup', end); renderer.domElement.addEventListener('pointercancel', end)
   addEventListener('keydown', e => { keys.add(e.code); fx.input() }); addEventListener('keyup', e => keys.delete(e.code))
+  // the events a phone counts as a gesture: sound can start / resume on them (pointerdown from a finger does not count)
+  for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, () => { fx.unlock() }, { passive: true })
   const cam = D.cam ?? { yaw: 0, pitch: 0.75, dist: 10 }
   cam.pitch = Math.max(0.7, cam.pitch) // playables look down on the map
   const resize = (): void => { const w = innerWidth; const h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.fov = w < h ? 62 : 50; camera.updateProjectionMatrix() }

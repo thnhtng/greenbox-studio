@@ -36,7 +36,6 @@ KEEP = {
     'xphero-animations.glb': 'Idle 3,Move 2,Jump,Landing,Attack_Sword_Bash1,Attack_Gun,SK_Slash,Hit 1,Die 2,Idle_Sword',
 }
 PAGES = {'create.html': 'create', 'index.html': 'index', 'mocap.html': 'mocap', 'playtest.html': 'playtest', 'vehicle.html': 'vehicle', 'smash.html': 'smash', 'retarget/index.html': 'retarget'}
-ENTRY = {'create': 'create-', 'index': 'main-', 'mocap': 'mocap-', 'playtest': 'playtest-', 'vehicle': 'vehicle-', 'smash': 'smash-', 'retarget': 'retarget-'}
 MEDIAPIPE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'
 
 SHIM = r'''/* Greenbox mockup: files the 3D pages fetch(), embedded (a browser does not fetch from file://) */
@@ -85,8 +84,12 @@ def sh(cmd, **kw):
 def bundle_3d():
     entry = DST / '_entry.js'
     lines = ['const P = window.__GB_PAGE']
-    for i, (page, pre) in enumerate(ENTRY.items()):
-        f = next((R3 / 'assets').glob(pre + '*.js'))
+    for i, (rel, page) in enumerate(PAGES.items()):
+        html = R3 / rel
+        script = re.search(r'<script type="module" crossorigin src="([^"]+)"', html.read_text())
+        if not script:
+            raise ValueError(f'Missing 3D entry script in {rel}')
+        f = (html.parent / script.group(1).split('?')[0]).resolve()
         lines.append(('if' if i == 0 else 'else if') + f" (P === '{page}') import({json.dumps(str(f))})")
     entry.write_text('\n'.join(lines) + '\n')
     out = DST / 'rig3d' / 'gb3d.js'
@@ -190,6 +193,10 @@ def cockpit():
     assert n1 == 1 and n2 == 1, 'cockpit fun group / gate not found'
     (DST / 'Greenbox-Cockpit.html').write_text(s)
     log('cockpit pictures: %d KB smaller' % (saved[0] // 1024))
+    # the libraries the pages load from ./vendor (MP4 mux / demux, zip, MP3): without them every MP4 export of the mockup failed
+    (DST / 'vendor').mkdir(exist_ok=True)
+    for f in ['mp4-muxer.js', 'mp4-muxer-5.1.3.js', 'mp4box.all.min.js', 'fflate.umd.js', 'lame.min.js']:
+        shutil.copy(ROOT / 'vendor' / f, DST / 'vendor' / f)
     for f in ['hpbar.html', 'sfx-bench.html', 'gb-xp.js', 'gb-endcard.js', 'gb-layouts.js', 'drama.html']:  # drama.html: 🎬 AI Drama (dev/drama/build.py)  # arcade.html: Arena on hold
         shutil.copy(ROOT / f, DST / f)
     # the same look as the full tool: the glass pictures of the feature list / top buttons (64 px copies of ui/feat)
@@ -203,7 +210,7 @@ def cockpit():
         if (ROOT / d).is_dir(): shutil.copytree(ROOT / d, DST / d, dirs_exist_ok=True)
     # and the Greenbox AI panel (API key chat; Claude / Codex through MCP once the local bridge runs)
     (DST / 'gb-ai').mkdir(exist_ok=True)
-    for f in ['chat.js', 'tools.js', 'bridge.js', 'tools.json', 'greenbox_mcp.py', 'install.sh', 'install.ps1', 'install_mcp.py', 'bridge_server.py', 'README.md']:
+    for f in ['chat.js', 'tools.js', 'bridge.js', 'embed.js', 'tools.json', 'greenbox_mcp.py', 'install.sh', 'install.ps1', 'install_mcp.py', 'bridge_server.py', 'README.md']:
         if (ROOT / 'gb-ai' / f).exists(): shutil.copy(ROOT / 'gb-ai' / f, DST / 'gb-ai' / f)
 
 

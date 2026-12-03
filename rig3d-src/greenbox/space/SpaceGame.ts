@@ -133,6 +133,17 @@ export class SpaceGame {
   private fire_t = 0; private gun = 1; private spawn_t = 1.2; private rock_t = 3; private shake = 0; private hurt = 0; private bank = 0
   private speed = 46; private raf = 0; private last = 0; private readonly ro: ResizeObserver
   private ac: AudioContext | null = null
+  private master: GainNode | null = null
+  private muted = false
+  private readonly unlock = (): void => {
+    if (this.ac === null) {
+      try { this.ac = new (window.AudioContext ?? (window as any).webkitAudioContext)() } catch { this.ac = null; return }
+      // a master bus with a compressor: overlapping booms and noise no longer hard-clip; the 🔇 button mutes it
+      const comp = this.ac.createDynamicsCompressor(); comp.connect(this.ac.destination); this.master = this.ac.createGain(); this.master.gain.value = this.muted ? 0 : 0.8; this.master.connect(comp)
+    }
+    if (this.ac.state === 'suspended' && !document.hidden) void this.ac.resume()
+  }
+  private readonly on_vis = (): void => { if (this.ac === null) return; if (document.hidden) void this.ac.suspend(); else void this.ac.resume() }
   private readonly goal: number; private readonly limit: number; private readonly hard: number
   private readonly L: number
   private disposed = false
@@ -191,6 +202,9 @@ export class SpaceGame {
     })
     const up = (): void => { this.drag = null }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
     addEventListener('keydown', this.kd); addEventListener('keyup', this.ku)
+    // phones only count pointerup / touchend / click as a gesture: start / resume the sound there too
+    for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, this.unlock, { passive: true })
+    document.addEventListener('visibilitychange', this.on_vis)
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.root); this.resize()
     this.camera.position.set(0, 2.4, 9.5)
     this.last = performance.now(); this.raf = requestAnimationFrame(this.frame)
@@ -226,6 +240,11 @@ export class SpaceGame {
     this.tut_el.innerHTML = `<div style="font-size:44px;animation:gbsp-h 1.4s ease-in-out infinite">👆</div><div>${this.m('Drag to fly · guns fire on their own', 'Kéo để lái · súng tự bắn', '드래그로 조종 · 자동 사격')}</div><div style="font-weight:600;font-size:13px;opacity:.85;margin-top:4px">${this.m(`Shoot down ${this.goal} enemy fighters`, `Bắn hạ ${this.goal} máy bay địch`, `적기 ${this.goal}대 격추`)}</div><style>@keyframes gbsp-h{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}@keyframes gbsp-p{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}</style>`
     if (this.auto) this.tut_el.style.display = 'none'
     this.ui.append(this.tut_el); this.hud()
+    const mute = document.createElement('button'); mute.type = 'button'; mute.textContent = '🔊'; mute.setAttribute('aria-label', 'Sound')
+    mute.style.cssText = 'position:absolute;right:12px;top:calc(54px + env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;border:1.5px solid #ffffff66;background:#0007;color:#fff;font:18px/1 system-ui,sans-serif;pointer-events:auto;cursor:pointer;z-index:40;display:flex;align-items:center;justify-content:center;padding:0'
+    mute.addEventListener('pointerdown', e => { e.stopPropagation() })
+    mute.addEventListener('click', e => { e.stopPropagation(); this.muted = !this.muted; mute.textContent = this.muted ? '🔇' : '🔊'; this.unlock(); if (this.master !== null) this.master.gain.value = this.muted ? 0 : 0.8 })
+    this.ui.append(mute)
   }
 
   private hud (): void {
@@ -240,20 +259,20 @@ export class SpaceGame {
   public begin (): void {
     if (this.started || this.ended) return
     this.started = true; this.tut_el.style.opacity = '0'
-    try { this.ac = new (window.AudioContext ?? (window as any).webkitAudioContext)() } catch { this.ac = null }
+    this.unlock()
   }
 
   /* ---------- sound: a few oscillators, no file ---------- */
   private tone (f0: number, f1: number, dur: number, type: OscillatorType, vol: number): void {
     const a = this.ac; if (a === null || a.state !== 'running') return
     const o = a.createOscillator(); const g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, a.currentTime); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), a.currentTime + dur)
-    g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur)
+    g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur); o.connect(g).connect(this.master ?? a.destination); o.start(); o.stop(a.currentTime + dur)
   }
 
   private noise (dur: number, vol: number, cut: number): void {
     const a = this.ac; if (a === null || a.state !== 'running') return
     const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length)
-    const s = a.createBufferSource(); s.buffer = buf; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; const g = a.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(a.destination); s.start()
+    const s = a.createBufferSource(); s.buffer = buf; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; const g = a.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(this.master ?? a.destination); s.start()
   }
 
   /* ---------- spawning ---------- */
@@ -477,6 +496,7 @@ export class SpaceGame {
 
   public dispose (): void {
     this.disposed = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); removeEventListener('keydown', this.kd); removeEventListener('keyup', this.ku)
+    for (const ev of ['pointerup', 'touchend', 'click']) removeEventListener(ev, this.unlock); document.removeEventListener('visibilitychange', this.on_vis)
     try { void this.ac?.close() } catch { /* already closed */ }
     this.scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry !== undefined) m.geometry.dispose() })
     this.renderer.dispose(); this.root.remove()

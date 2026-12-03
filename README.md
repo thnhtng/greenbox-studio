@@ -674,6 +674,90 @@ Tab **3D · Gắn xương** không chạy khi bấm đúp mở `Greenbox-Cockpit
 - Phím: chuột lái · W/S ga · A/D lăn · Shift tăng lực · J siêu tốc · M bản đồ sao · G càng · E tương tác · F1 ẩn/hiện hướng dẫn. Chỉ chơi bằng bàn phím + chuột.
 - Dung lượng: mockup zip 5,444,853 B · introduction.html 8,816,416 B.
 
+## Cập nhật 03/12/2026 (đợt 114) — Thanh máu gọn lại, bỏ logo GREEN BOX, hướng dẫn mới ở Âm thanh
+- Thanh máu khi dùng bộ skin mẫu:
+  - Ảnh vân thanh được kéo giãn một lần cho cả thanh, hết vết nối từng khúc.
+  - Có khung ảnh thì bỏ viền đen riêng của thanh, hết cảnh 2 viền chồng nhau.
+  - Tắt thanh mana thì khung vàng ôm sát thanh HP, không còn nửa dưới trống.
+  - Avatar vẽ trên khung thanh nên khung không cắt ngang vòng avatar. Thanh boss cũng bỏ viền đôi.
+- Bộ skin mẫu không còn tự gắn và bật logo GREEN BOX. Ai đã bấm skin trước đó: mở lại trang là logo đó tự bị gỡ. Logo bạn tự tải lên thì giữ nguyên.
+- Âm thanh (Gắn SFX): thêm khung "✨ Mới trong Âm thanh" ở đầu trang, có hướng dẫn tạo tiếng stacking theo ý thích (đi lên / đi xuống, kéo cột dồn / giãn, tự làm to) và nhận diện bước chân (👣 Tìm bước chân, đứng yên không có tiếng, bấm F tự canh nhịp, kéo khung quanh bàn chân). Bấm tiêu đề để ẩn, lần sau vẫn nhớ.
+
+## Cập nhật 03/12/2026 (đợt 113) — Vô lăng: phím W/S hết đạp ga, phông xanh sạch cho Keylight
+- Phím: ga = R / ↑, thắng = E / ↓ / Space. W và S không còn đạp ga / thắng nữa (trước đây W cũng là ga, S cũng là thắng). Lái vẫn là A / D.
+- Xuất MP4 phông xanh: bỏ bóng đổ mờ và quầng sáng lan ra nền, luôn xuất đủ 100% độ đậm (độ mờ chỉnh trong AE), nên viền không còn lem xanh tối / vàng xanh; Keylight tách sạch hơn. Đo trên cùng một take: số điểm viền lem giảm một nửa (20.569 → 10.259 điểm ảnh).
+- Xem trực tiếp, xuất kèm video, matte và MOV alpha giữ nguyên như cũ (vẫn có bóng).
+
+## Cập nhật 03/12/2026 (đợt 112) — Vô lăng: sửa xuất khung ngang 16:9
+- Lỗi: ở khung Ngang 1920×1080, khung xem bị bóp dọc (ảnh 16:9 nằm giữa một ô cao), nên kéo vô lăng / bàn đạp bị tính sai chỗ, món đồ bay ra ngoài khung → video xuất (MP4 phông xanh, MOV) trống hoặc thiếu đồ. Khung dọc 9:16 không bị.
+- Sửa: tính toạ độ chuột theo đúng phần ảnh đang hiện (cả Vô lăng, Joystick, Gacha), kéo đâu rơi đúng đó ở mọi khung 9:16 / 1:1 / 16:9.
+- Người đã dùng trước đó: mở lại trang là tự sửa, món nào nằm ngoài khung được đưa về chỗ mặc định; hướng khung, fps, kiểu xuất hỏng cũng tự về giá trị đúng. Món nằm trong khung giữ nguyên.
+- Đã thử: 16:9 xuất MP4 phông xanh / matte / kèm video và MOV alpha đều được; 9:16 vẫn được.
+
+## Cập nhật 24/11/2026 (đợt 111) — Chỉnh âm thanh: kéo các cột để dồn / giãn
+
+- Ở thẻ ③ Kết quả, **kéo một cột sang trái** để dồn các tiếng lại gần nhau, **sang phải** để giãn ra. Mọi khoảng cách co giãn đều nhau và giữ nguyên số tiếng; ô "Cách nhau" và "Dài" tự cập nhật. Khung giữ nguyên bề ngang nên thấy rõ các cột sát lại.
+- **Giữ Shift khi kéo** để chỉ dời riêng một cột; nút **↺ Đều lại** đưa các cột về đều nhau.
+- Nghe thử / Lưu MP3 / Đưa vào danh sách âm dùng đúng vị trí đã kéo.
+
+## Cập nhật 24/11/2026 (đợt 110) — Chỉnh âm thanh: unstack (nốt đi xuống)
+
+- Ô mới **Hướng** ở thẻ ② Cách lặp: **đi lên — stack** (đô rê mi fa sol la si đô, như cũ) hoặc **đi xuống — unstack** (đô si la sol fa mi rê đô). Tiếng đầu tiên giữ cao độ gốc của file rồi đi xuống từng nốt.
+- Dùng được với mọi thang nốt (trưởng, ngũ cung, nửa cung, nguyên cung) và cả 3 kiểu "Hết thang thì": bắt đầu lại từ nốt đầu / giữ nốt cuối / quay ngược lại.
+- File lưu ra tên `…_fall_…mp3`, đưa vào danh sách âm tên "… fall …".
+
+## Cập nhật 24/11/2026 (đợt 109) — 👣 Bước chân: gõ F không còn lag, đứng yên thì không có tiếng
+
+- **Gõ F mượt:** mỗi lần gõ F phát ngay tiếng bước (nghe được nhịp mình gõ). Trong lúc gõ, các tiếng bước cũ tạm im để khỏi lẫn với nhịp mới. Mỗi lần gõ không còn vẽ lại timeline. Giữ phím F lâu không bị tính thành nhiều lần gõ.
+- **Nhân vật đứng lại → không có tiếng:** tool tự chia video thành các đoạn đang đi và đứng yên (vạch xanh mảnh dưới biểu đồ chuyển động là các đoạn đang đi). Mỗi đoạn đi có nhịp riêng, đi lại thì nhịp bắt đầu lại. Thanh "Coi là đứng yên khi chân động dưới …%" chỉnh độ nhạy.
+- **Gõ nhịp + video:** nhịp lấy theo các lần gõ F; chỗ đi/đứng và lúc chân chạm đất vẫn lấy theo video, nên gõ hơi sớm hay trễ cũng không sao.
+
+## Cập nhật 24/11/2026 (đợt 108) — Gắn SFX: phát tiếng chắc hơn trên Safari
+
+- File MP3 Greenbox tạo ra từ "Gem Sound" nghe được ngoài Greenbox (to hơn file gốc ~10 dB), nhưng bấm Nghe thử trong trình duyệt của người dùng vẫn im. Đã làm chắc phần phát: tiếng trong trang tự bật lại khi Safari để nó ở trạng thái "bị ngắt" (sau khi tab/app khác chiếm loa), và lần bấm đầu phát một mẫu im để mở khoá loa trước khi bản nghe thử (tạo sau vài phần giây) chạy.
+- Nếu vẫn im: tải lại trang (Cmd+R), xem tab có bị tắt tiếng, hoặc mở Greenbox bằng Chrome/Safari thay vì khung trình duyệt trong app Claude.
+
+## Cập nhật 24/11/2026 (đợt 107) — Chỉnh âm thanh: tự làm to tiếng nhỏ, file ngắn lấy nguyên tiếng
+
+- **Vì sao "Gem Sound.mp3" gần như không nghe được:** file không hỏng, nhưng là tiếng lấp lánh rất mảnh (đỉnh −8 dB, độ to chỉ −28 dB, cả file trung bình −40 dB) và tool chỉ chọn 0,11 s đầu nên cắt mất đuôi lấp lánh.
+- **☑ Tự làm to tiếng nhỏ (bật sẵn):** đoạn chọn được nâng tới mức nghe rõ (tối đa +30 dB); có bộ chặn đỉnh nên không bị rè/vỡ. File đã to sẵn thì không đổi.
+- **Tăng âm lượng:** kéo thêm −12 … +24 dB; dòng bên dưới ghi rõ file to bao nhiêu và đã tăng bao nhiêu. Sóng âm hiện theo mức đã tăng, Nghe đoạn chọn / Nghe thử / Lưu MP3 / Đưa vào danh sách âm đều dùng mức này.
+- **File ngắn (≤ 1,2 s):** chọn nguyên cả tiếng kể cả đuôi; muốn lấy một phần thì bấm ô số.
+
+## Cập nhật 24/11/2026 (đợt 106) — Gắn SFX: 👣 Bước chân tự động
+
+- **Ở bước 3, khung "👣 Bước chân (tự động)":** bấm chọn một tiếng bước chân trong danh sách, bấm **👣 Tìm bước chân**. Tool tự xem nhân vật đi: tìm chỗ nhân vật, lấy phần bàn chân, đo nhịp bước, rồi đặt một tiếng bước vào mỗi lần chân chạm đất, đều nhau, suốt đoạn đi. Các vạch xanh 👣 hiện trên timeline.
+- **Chỉnh nhanh (đổi là tự gắn lại):** thời gian mỗi bước (kèm số bước/phút), dịch sớm/trễ ±200 ms, đi từ … đến … (s), kiểu bước "đều" hoặc "bám sát video", chân trái/phải hơi khác nhau (âm lượng, cao độ) + ngẫu nhiên nhẹ để không nghe như máy.
+- **Chưa khớp?** **▭ Khoanh vùng chân**: kéo khung quanh bàn chân trên video. Hoặc **👆 Gõ nhịp**: video chạy, gõ phím F mỗi lần chân chạm đất 3–4 cái, bấm ✓ Xong, tool tự kéo nhịp ra cả video.
+- **Xoá bước chân** chỉ xoá các tiếng bước, giữ các SFX khác; Ctrl+Z hoàn tác được.
+
+## Cập nhật 24/11/2026 (đợt 105) — Chỉnh âm thanh: chọn đoạn dễ hơn, giao diện 3 thẻ
+
+- **① Chọn đoạn:** thả file vào là tự tìm từng tiếng trong file (vd. 9 tiếng gỗ) và hiện thành nút "1 · 0.00s", "2 · 0.55s"… — bấm một nút là chọn đúng tiếng đó. Trên sóng âm: kéo 2 tay cầm để chỉnh đầu/cuối, kéo giữa vùng chọn để dời, kéo chỗ trống để chọn mới, nháy đúp = cả file. Ô **Từ / Đến** gõ số giây chính xác; **▶ Nghe đoạn chọn**, **Cả file**. Có thước giây và dấu ▼ ở mỗi tiếng.
+- **② Cách lặp:** các ô độ dài, khoảng cách, nhanh dần, thang nốt, số nốt, lên đỉnh thì…, âm lượng gom gọn trong một lưới có chú thích.
+- **③ Kết quả:** mỗi lần lặp là một cột cao theo nốt (Đô Rê Mi…), có vạch chạy khi nghe thử; nút ▶ Nghe thử, ■ Dừng, ⇩ Lưu MP3, ＋ Đưa vào danh sách âm.
+
+## Cập nhật 24/11/2026 (đợt 104) — Gắn SFX: bước 4 "Chỉnh âm thanh", xuất riêng MP3, kéo thả mọi chỗ; Nháy đỏ hết vạch đỏ cũ
+
+- **Vì sao trước đây xuất "không ok":** Cockpit nạp trang Gắn SFX bằng khoá cache từ 29/10 (bản rất cũ); bản mockup nộp bài thiếu hẳn thư mục `vendor/` (muxer MP4, MP4Box, zip) nên mọi lệnh xuất MP4 trong gói nộp bài hỏng. Đã sửa cả hai (khoá mới mỗi lần mở; `pack.py` đóng gói `vendor/`).
+- **Bước 4 — Chỉnh âm thanh (mới):** thả một tiếng ngắn (gỗ, xu, pop…), kéo trên sóng âm để giữ một tiếng, chọn độ dài, khoảng cách, nhanh dần, thang nốt (đô rê mi / ngũ cung / nửa cung / nguyên cung / giữ nguyên), nốt bắt đầu, số nốt đi lên, lên tới đỉnh thì quay lại / giữ / đi xuống, âm lượng từ → tới. ▶ Nghe thử, ⇩ Lưu MP3, ＋ Đưa vào danh sách âm (bước 3). Không lưu gì giữa các lần mở.
+- **Bước 5 — Xuất video:** thêm **⇩ Chỉ tiếng (.mp3)** (tiếng đã trộn, tính từ 0 s). Sửa timeline sau khi xuất: trạng thái báo "đã cũ", bấm Lưu là tự xuất lại theo timeline mới.
+- **Bỏ các tiếng mặc định** (Impact boom, Coin ding…): thư viện bắt đầu trống.
+- **Kéo thả mọi chỗ:** video, âm thanh, file project (.zip / .json) thả đâu trên trang cũng nhận; thả âm vào bước 4 là mở trình chỉnh.
+- **🩸 Nháy đỏ:** không còn vạch đỏ cũ (1,5 s / 4 s, cú đánh từ trang Thanh máu) mỗi lần mở; mặc định trống.
+
+## Cập nhật 23/11/2026 (đợt 103) — QC âm thanh: hết lệch tiếng, hết vỡ tiếng, MP4 Gacha có tiếng, playable có tiếng trên điện thoại
+
+Đo bằng video thử có tiếng bíp ở đúng 1 / 3 / 5 s (`_tmp_shot/qc_audio.mp4`, bản xoay 90° `qc_audio_rot.mp4`), giải mã file xuất ngay trong trình duyệt.
+
+- **Lệch tiếng (đã sửa):** MP4 Joystick / Lái xe / SFX bench chậm **44 ms** (độ trễ "priming" 2112 mẫu của AAC không được bù); MP3 tiếng Gacha chậm **23 ms** (độ trễ 1105 mẫu của LAME). Giờ đo lại khớp tới từng mili-giây. Limiter (6 ms "nhìn trước") cũng được bù.
+- **Vỡ tiếng (đã sửa):** tiếng Thanh tiến hoá ra tới **+8,3 dBFS** (vỡ nặng cả WAV lẫn nghe thử); tiếng xé của Gacha vỡ ở mức mặc định. Thêm limiter + chặn đỉnh cuối: giờ đỉnh ≤ −0,2 dB, 0 mẫu vỡ.
+- **Gacha:** MP4 xuất ra **có tiếng** (tiếng hiệu ứng + tiếng video nền khi dán video gốc); mỗi chế độ giữ take tiếng riêng (trước đây Túi mù / Rương ghi đè take Chọn thẻ); "Xuất WAV" chạy ở Túi mù / Rương; ▶ Phát lại take Chọn thẻ / Carousel có tiếng; tiếng đầu tiên không còn bị câm; file tiếng tự thay mà hỏng thì báo lỗi, bộ nhớ đầy thì cảnh báo; tên file MP3 / WAV theo đúng chế độ.
+- **Thanh tiến hoá:** MP4 ở chế độ "Nền video gốc" có luôn tiếng của thanh; WAV dài đúng bằng video; "▶ Nghe thử" có tiếng trên Safari; dòng hướng dẫn cập nhật.
+- **Joystick / Lái xe:** video 5.1 trộn xuống stereo giữ kênh giữa (lời thoại); chế độ xuất dự phòng (không có WebCodecs) báo rõ là không có tiếng.
+- **SFX bench:** video quay dọc từ điện thoại không còn bị xoay ngang khi xuất; nghe thử tiếng trong thư viện không tắt tiếng timeline; xem trước đi qua cùng limiter như khi xuất; kéo âm lượng tổng không còn tiếng "tách"; căn "điểm va" gần giây 0 đúng; xuất thời gian thực không treo khi file lỗi.
+- **Playable:** chạm tay trên điện thoại giờ mở được tiếng (trước đây Android im lặng vì chỉ mở ở pointerdown); thêm nút 🔊/🔇; game bắn tàu có bus tổng chống vỡ tiếng và tạm dừng tiếng khi đổi tab. `bulldozer-playable.html` trong thư mục nộp bài đã được cắm runtime mới.
+
 ## Cập nhật 23/11/2026 (đợt 102) — Gacha "Chọn 1 trong 2 (mặt trước)", loé đỏ làm theo video, hết bị cache
 
 - **🎴 Chọn 1 trong 2 (mặt trước)** (mục mới trong Cockpit, nhóm Gacha): hai thẻ ngửa sẵn mặt trước, không có mặt sau, không lật. Rê chuột chọn một: thẻ đó nảy lên, sáng; thẻ kia mờ đi, tụt xuống. Ghi / xuất MP4 / .MOV alpha như "Chọn 1 trong N". Trong "Chọn 1 trong N" cũng có ô **Chỉ mặt trước (không có mặt sau, không lật)**.

@@ -925,3 +925,86 @@ The space game is no longer part of Greenbox. Its source, models, notes and hist
 - Cockpit opens `hpbar.html?embed=1&v=` + `Date.now()` (was a fixed `v=20261110b`, so edits to hpbar.html were served stale from the browser cache).
 - Tested in the Browser pane: test flash turns the corners red (190,65,0 over the green key, centre unchanged); drop demo.mp4 → hits empty → V-button adds 0 s + a red mark → ✕ removes the video → hits back to the saved 1.5, 4; nothing of the video saved in localStorage. `gpick2` → checkbox on, 2 cards, both fronts; a click lifts/glows the left card, fades the right.
 - Released (--no-full): mockup zip 5,451,689 B, intro 8,816,983 B.
+
+## Round 103 (2026-11-23): audio QC — sync, clipping, gacha MP4 sound, playable touch unlock
+- Method: `_tmp_shot/qc_audio.mp4` (8 s testsrc2 + 880 Hz beeps at 1/3/5 s, mono AAC) and `qc_audio_rot.mp4` (display matrix 90°); exports captured in-page (hook `URL.createObjectURL` / anchor click) and decoded with OfflineAudioContext; onsets at 1 ms resolution; encoder input captured by wrapping `lamejs.Mp3Encoder` for cross-correlation. A static audit (subagent) listed 21 suspects; each was checked against the code before fixing.
+- Sync: AAC priming 2112 samples (no edit list from mp4-muxer) → `exAudioEncode` (Joystick + Drive copies), gacha `gcEncodeAudio`, sfx-bench `remux` start the encode at sample 2112 (measured 1.046 → 1.002). LAME delay 1105 samples → `wavToMp3` starts at 1105 (xcorr lag 1105 → 0). DynamicsCompressor lookahead is a fixed 6 ms (288 samples, measured with an impulse): gacha schedules −6 ms, evolution shifts its rendered buffer by `PB_LA` 12 ms (two compressors), sfx-bench shifts by 288 when the limiter is on. sfx-bench keeps the B-frame pad (first picture at 0.0667 s, audio padded the same).
+- Clipping: evolution `pbBus` (glue comp with automatic make-up gain) gave +8.3 dBFS → added limiter + `fitPeak` (scale to 0.97 if over) on file renders; gacha `sfxLimiter` on preview and export (22 clipped samples on the default bag take → 0).
+- Gacha: per-mode logs (`modeSfx()`: pick = sfxLog, car = carSfxLog, bag/chest derived), WAV/MP3 named per mode, replay of pick/car takes in `loop`, `sfxReady` (first sounds wait for the decode), custom SFX decoded before accepted, `st.set` returns false on quota, select logged only while recording, take clock rebased on `playing`, `ac()` on the ▶ click. MP4 export gets an AAC track (`gcAudio`: SFX + source video sound when pasted; matte/black passes stay silent; fallback path says so).
+- Evolution: `exAudioPrep` (Joystick copy) mixes the bar's SFX on tab B and downmixes >2 channels; WAV = video length; ▶ Nghe thử creates the context before the await; hint text. Drive copy: downmix only.
+- sfx-bench: `rotation` from the tkhd matrix, separate audition voice, preview bus (`liveBus`) with the same limiter and the master as bus gain, align near 0 trims the clip head, realtime render rejects on error/timeout and disconnects, `__sfx.render` fails fast when export is disabled.
+- Playables (`PlayableFx.unlock`, `PlayableRuntime` listeners, `SpaceGame.unlock/on_vis/master`): sound starts/resumes on pointerup/touchend/click (touch pointerdown is not a user activation), 🔊/🔇 button (`.gbfx-mute`), space runtime master bus + compressor + visibility suspend. Rebuilt (`rig3d-src/build.sh`); hand-in `bulldozer-playable.html` refreshed with `dev/replayable.py` (old copy in `_tmp_shot/old_playables/`). Not testable here: a real phone tap (the pane sends mouse clicks) — logic follows the HTML user-activation rules.
+- Not done: sfx-bench live-preview drift resync on very long videos; MRAID audio-volume events in playables.
+- Released (--no-full): mockup zip 5459015 B, intro 8,816,983 B; hand-in bulldozer-playable.html 3,192,156 B.
+
+## Round 104 (2026-11-24): SFX bench step 4 "Edit sound", sound-only MP3, drag & drop everywhere; red flash keeps no hits
+- Root causes of "export not OK": the Cockpit loaded `sfx-bench.html?v=20261029a` (Oct 29 build; now `Date.now()`, arcade too) and the mockup had no `vendor/` at all (Cockpit `mp4-muxer.js`, hpbar `mp4-muxer-5.1.3.js`, sfx-bench MP4Box / muxer / fflate) → `pack.py` copies `vendor/{mp4-muxer.js, mp4-muxer-5.1.3.js, mp4box.all.min.js, fflate.umd.js, lame.min.js}`.
+- `vendor/lame.min.js` = the Cockpit's inline lamejs, now shared by sfx-bench (`mp3Of`, skips LAME's 1105-sample delay; `fitPeak`).
+- sfx-bench: new `#s4` Edit sound (`E`, `edPlan` / `edNote` / `edRender` / `edLoad`; scales major / penta / semi / whole / same; top: loop / hold / bounce; gaps shrink by "speed up" %/hit; pitch = playbackRate 2^(st/12); in-memory only), old step 4 → `#s5` "Render" (+ `#bSfxMp3` sound only). `mixSig()` / `S.outSig`: a stale render is flagged and Save re-renders. BUILTIN sounds no longer loaded at boot. One window drop handler: video → `loadVideo`, .zip/.json → `openProject`, audio → library (or the editor when dropped in `#s4`). New strings in the page dictionary `D` (VI / KO).
+- hpbar: `vig.hits` default `[]`, `fromHp` default false, and both reset on every load (no red marks come back).
+- Tested in the pane: library empty at start; synthetic drops load video / sound / editor; editor output measured by autocorrelation = exact major scale (520 → 583 / 655 / 694 / 779 / 874 / 981 / 1040 Hz, back to 520 after 8); "rise" added to step 3 and placed; sound-only MP3 onsets 1.002 (video) / 1.749 (clip); stale → Save re-rendered with the clip at 4 s (onset 4.067 incl. the 0.0667 s B-frame pad); Cockpit: flash 0 marks, SFX steps 1–5 in Vietnamese.
+- Released (--no-full): mockup zip 5,592,127 B (now with vendor/), intro 8,816,983 B.
+
+## Round 105 (2026-11-24): SFX bench Edit sound — pick-a-part + 3-card UI
+- `#s4` rebuilt as 3 `.edcard`s: ① pick the part (`eHits` chips from `edFindHits`: envelope onsets on 5 ms steps, ≥ 60 ms apart, each ends where it decays under 3 %; first hit auto-selected), waveform with drag handles (`in` / `out` within 8 px, `move` inside, `new` elsewhere, double-click = whole file), ▼ hit markers, `eRuler`, `eIn` / `eOut` number inputs, `eHearSel`, `eAllSel`; ② loop settings grid; ③ result `ePat` bars (one per hit, height = note, Do Re Mi labels, playhead via `edTick`) + Play / Stop / MP3 / To library. Dynamic messages localized via `edT(vi, en, ko)` (reads `gbc.lang`).
+- Tested in the Cockpit pane with `_tmp_shot/qc_wood_stack.mp3`: 9 hits found (0.00 / 0.55 / 1.14 / 1.54 / 2.42 / 2.70 / 2.78 / 3.10 / 3.34 s); chip 3 → selection 1.14–1.54; pattern "16 hits · 4.05 s".
+- Released (--no-full): mockup zip 5,595,817 B, intro 8,816,983 B.
+
+## Round 106 (2026-11-24): SFX bench — automatic footsteps
+- New `#footBox` card in step 3 (`FT` state, exposed as `__sfx.foot`; `__sfx.footsteps()` runs Find). `footScan` seeks the video at ≤ 30 fps into 96-px grey frames (memory only, dropped on a new video). `footAutoBox` = bounding box of pixels that change over the whole clip, lowest 30 % = feet (or the user's box from `#fOver` drag on the video, shown by `#fRect`). `footSignal` = mean abs frame diff inside the box. Step time = first autocorrelation peak ≥ 70 % of the best within 0.2–1.3 s (parabolic sub-frame). Dips of the curve = mid-stance; the landing is taken earlier, where the curve falls through half-way from the swing peak to the dip. "even" fits t0 + k·step by least squares (`footFit`, outliers dropped); "follow" uses each landing.
+- Tap mode: F (handled before the input-focus guard while tapping) on each footfall → median gap + fit → even rhythm across From–To.
+- Clips get `foot: true` (replaced on every change) and a per-clip `rate` (left/right 1.0 / 0.97 ± 2 %, gain 0 / −1.5 dB ± 1 dB, deterministic `fHash`); `rate` is honored in `scheduleLive`, `renderMix`, `mixSig` and the project file.
+- Tested in the Cockpit with looped Mixamo previews (`_tmp_shot/qc_light_Walk.mp4`, `qc_light_Jog.mp4`, `qc_dark_Walk_Female.mp4`): step 0.833 / 0.571 / 0.669 s = the clips' cycles ÷ 2; walk landings at frames 20.3 / 45.2 / 70.2 (contact sheet: heel down ≈ frame 20); hand-drawn box → 0.703 s; tapping 4 × F → 0.835 s, 12 steps; rendered MP4 onsets 0.74 / 1.573 / 2.406 … = steps + 0.065 s (the same AAC decode pad as round 104).
+- Released (--no-full): mockup zip 5,603,379 B, intro 8,816,983 B.
+
+
+## Round 107 (2026-11-24): SFX bench Edit sound — auto-loud + boost, short files taken whole
+- User file `~/Downloads/SFX/Gem Sound.mp3` (0.54 s, 44.1 kHz stereo): peak −7.8 dB but RMS −40 dB, onsets 0.05 / 0.10 / 0.16 / 0.21 s. It was decoded fine; it was just very thin, and the default pick (hit 1 = 0.05–0.16 s) cut the sparkle tail → the loop was barely audible (render RMS −39 dB).
+- `edLoud` (loudest 30 ms RMS + peak of the part), `edGain` (auto = −12 dB − RMS, 0…+30 dB, when `#eAuto`; + `#eBoost` −12…+24 dB), `edProc` (gain × 1 ms-block look-ahead limiter at −1 dBFS, 60 ms release, hard clip safety; cached per gain/buffer; refreshes `E.peaks`). `edRender` and `edHear` play `edProc()`; `#eBoostV` explains the numbers; load status says how much it raised a quiet file.
+- Files ≤ 1.2 s with several detected hits default to the whole sound (first onset → end of the last hit).
+- Tested in the Cockpit: Gem Sound → selection 0.05–0.36, auto +16 dB, 4 s loop render peak −1.4 dB / RMS −28.9 dB (was −8.4 / −39); +10 dB boost → RMS −27.2; auto off → back to −39; the wood file (already loud) gets 0 dB.
+- Released (--no-full): mockup zip 5,605,346 B, intro 8,816,983 B.
+
+## Round 108 (2026-11-24): SFX bench — sturdier audio unlock
+- The user heard `~/Downloads/SFX/Gem Sound - Greenbox loop test.mp3` (the editor's own render, mean −29.2 dB vs −39.8 dB original), but heard nothing from ▶ Preview in their browser. Not reproducible in the pane (analyser at the destination: peak 0.80–0.85, context running).
+- `ctx()` now: recreates a closed context, resumes whenever `state !== 'running'` (Safari's "interrupted" was never resumed before, only "suspended"), and plays one silent sample on the first call inside a click so WebKit unlocks output before previews that start after `await edRender()`.
+- Released (--no-full).
+
+## Round 109 (2026-11-24): footsteps — tap without lag, no steps while standing still
+- Tapping: `footTap` only stores `vid.currentTime` and plays the armed sound (`hearLib`) — no `drawTL` per key, `e.repeat` ignored; `scheduleLive` skips `c.foot` clips while `FT.tapping`. Measured 0.3–0.7 ms per tap; 4 taps → 4 tap sounds, 0 old footsteps.
+- Standing still: `footAnalyse` splits the smoothed feet curve into walks (`FT.segs`): above `#fIdle` % (default 30) of its 90th percentile, gaps < 0.4 s merged, walks < 0.5 s dropped; landings are kept per walk. `footSteps` builds each walk on its own: "even" = the step time with the phase = median residual of that walk's landings, from its first to its last landing (± 0.3 step); "follow" = the landings. Timeline shows walks as a thin green bar.
+- Tap done → `scheduleAfterTaps`: rhythm = tapped step (`FT.tapPer`, kept over the measured one), then scan + walks/landings from the video for where and exactly when.
+- Tested on `_tmp_shot/qc_walk_stop_walk.mp4` (walk 0–3.33, idle 3.33–6.33, walk 6.33–9.67): walks 0.00–3.47 / 6.20–9.63, steps 0.69 1.52 2.36 3.19 | 7.02 7.85 8.69 9.52 (none while idle; 2nd walk = 6.33 + the 1st walk's 0.69). Taps at 1.17 / 1.99 / 2.82 / 3.64 → step 0.822, same walks, steps 0.71 … 9.48.
+- Released (--no-full).
+
+## Round 110 (2026-11-24): Edit sound — unstack (descending)
+- `#eDir` up / down. `edNote` maps the step index k through the scale (`at(j)`); down = `at(steps-1-k) - at(steps-1)`, so the first hit keeps the file's pitch and the same scale is walked from the top. Works with every scale and loop / hold / bounce. Labels made direction-neutral ("Number of notes", "At the end of the scale"…). MP3 name `_fall_`, library name "fall".
+- Verified with the render's playback rates (semitones): down/loop 0 −1 −3 −5 −7 −8 −10 −12 (repeat); down/bounce goes back up to 0; up/loop unchanged 0 2 4 5 7 9 11 12. Pattern bars read Do Si La Sol Fa Mi Re Do.
+- Released (--no-full).
+
+## Round 111 (2026-11-24): Edit sound — drag the result bars
+- `#ePat` pointer handlers: drag a bar (not the first) → scale factor f = new time / its base time; `eGap` = gap·f, `eDur` = f·(last base hit + half a gap) so the hit count stays; Shift-drag → `E.off[k]` (per-hit offset applied in `edPlan`, `h.base` = un-offset time), `#eEven` clears. `E.viewT` keeps the axis length while/after dragging (reset when length / gap / speed-up are typed or a file loads); renders throttled to one at a time.
+- Tested in the Cockpit (wood, unstack): mouse drag of bar 8 left → 16 hits kept, gap 0.25 → 0.118 s, length 1.82 s; Shift-drag of bar 4 → its hit 0.354 → 0.654 s, others unchanged; ↺ Even again → back to 0.118 steps.
+- Released (--no-full).
+
+## Round 112 (2026-12-03): Drive 16:9 export — letterboxed pointer mapping
+- Cause: in the cockpit `.stage canvas` is `height:100%;width:auto;max-width:100%;object-fit:contain`, so a 1920×1080 canvas in a narrow column got a tall box (e.g. 209×437) with the picture letterboxed. `toCanvas` mapped clientY over the whole box → drags put items off-frame (wheel y > 1080) → exports looked empty. Portrait matched the box, so it was fine.
+- Fix: `toCanvas` (Joy + Drive), Gacha `cpos` and Drive drag-steer dx use k=min(bw/W,bh/H) and the centred content offset.
+- Stored-state repair on load (Drive, every load, idempotent): invalid `S.orient`/`S.fps`/`S.exMode` reset; any layout item with non-finite x/y/r, r<10 or >max(W,H), or centre more than r/2 outside the frame → back to DEF_LAYOUT position/size.
+- Tested in the pane: planted wheel y=2400 / gas x=-900 → reset on reload; real mouse drag in the letterboxed 16:9 view to (960,400) → (960,394); 16:9 green/matte/video MP4 + MOV and 9:16 green all export.
+- Released (--no-full).
+
+## Round 113 (2026-12-03): Drive keys + clean green plate
+- KEYMAP: removed KeyW→gas, KeyS→brake (gas R/↑, brake E/↓/Space). Lever push is still (g-b), so R/E push it; list hint updated.
+- renderFrame 'green': overlay drawn on its own canvas `gvc` whose context has shadowColor/Blur/OffsetX/Y overridden as no-op instance properties (kills drop shadows and shadowBlur glows), S.opacity forced to 100 during the draw, then composited on S.bg.
+- Tested: synthetic keydown W/S not handled, R/E/A handled. Same take green export at t=2.5 s: greenish non-key pixels 20,569 (old build) → 10,259.
+- Released (--no-full).
+
+## Round 114 (2026-12-03): HP bar skin clean-up, no sample logo, Sound "what's new"
+- hpbar.html `draw_bar`: fill pattern scaled to b.w × b.h (one stretch, no 256 px tile seams); dark rim skipped when `b.framed` (set in `layout()` from IMG.barFrame for hp/mp, from IMG.bossFrame in paint_boss).
+- `layout()`: when mana is off the frame wraps only the HP bar (y = hp.y − 24u, h = bh + 48u).
+- `paint_hero`: avatar block moved after the bar frame so the frame no longer covers the avatar ring.
+- SKIN.hp no longer includes `logo`; load_skin no longer sets S.logo.on. Migration in img_load_all: stored `logo` blob of exactly 72,526 B (ui/skin/logo.webp) is deleted and S.logo.on=false.
+- sfx-bench.html: `<details id="whatsNew">` at the top of the steps (stacking + footsteps tips), VI/KO in the embed dict, open/closed remembered in `sfx.wnHide`.
+- Checked in the pane: HUD shows a single gold frame round the HP bar with the avatar on top, the logo is gone, and the guide box renders in Vietnamese.
+- Released (--no-full).

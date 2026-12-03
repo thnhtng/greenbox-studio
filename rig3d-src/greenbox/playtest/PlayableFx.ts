@@ -93,6 +93,7 @@ export class PlayableFx {
   private master: GainNode | null = null
   private drill: GainNode | null = null
   private last_snd = new Map<string, number>()
+  private muted = false
   private readonly on_vis = (): void => { if (this.ac === null) return; if (document.hidden) void this.ac.suspend(); else void this.ac.resume() }
 
   constructor (private readonly game: Playable, private readonly camera: THREE.Camera, host: HTMLElement, private readonly opts: FxOpts = {}) {
@@ -106,12 +107,23 @@ export class PlayableFx {
     if (opts.tutorial === true) this.show_tut(true)
     game.on_fx = (kind, at, n) => { this.event(kind, at, n) }
     document.addEventListener('visibilitychange', this.on_vis)
+    // 🔊 / 🔇: ad networks expect a sound toggle on playables
+    const mute = document.createElement('button'); mute.type = 'button'; mute.className = 'gbfx-mute'; mute.textContent = '🔊'; mute.setAttribute('aria-label', 'Sound')
+    mute.style.cssText = 'position:absolute;right:12px;top:calc(54px + env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;border:1.5px solid #ffffff66;background:#0007;color:#fff;font:18px/1 system-ui,sans-serif;pointer-events:auto;cursor:pointer;z-index:40;display:flex;align-items:center;justify-content:center;padding:0'
+    mute.addEventListener('click', e => { e.stopPropagation(); this.muted = !this.muted; mute.textContent = this.muted ? '🔇' : '🔊'; this.unlock(); if (this.master !== null) this.master.gain.value = this.muted ? 0 : 0.55 })
+    this.root.append(mute)
   }
 
   /** the player touched / pressed a key: the tutorial goes, the sound may start (browsers want a gesture first) */
   public input (): void {
     this.idle = 0; this.touched = true
     if (this.tut !== null) this.show_tut(false)
+    this.unlock()
+  }
+
+  /** start / resume the sound. A touch pointerdown is not a user gesture for the browser (only pointerup / touchend / click are),
+   *  so the runtime also calls this on those: before, phones kept the context suspended and the ad stayed silent */
+  public unlock (): void {
     if (this.ac === null) this.audio_start(); else if (this.ac.state === 'suspended' && !document.hidden) void this.ac.resume()
   }
 
@@ -227,7 +239,7 @@ export class PlayableFx {
       const AC = (window.AudioContext ?? (window as any).webkitAudioContext) as typeof AudioContext | undefined; if (AC === undefined) return
       const ac = new AC(); this.ac = ac
       const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination)
-      this.master = ac.createGain(); this.master.gain.value = 0.55; this.master.connect(comp)
+      this.master = ac.createGain(); this.master.gain.value = this.muted ? 0 : 0.55; this.master.connect(comp)
       // the drill: a low saw through a low-pass, wobbling; silent until the game digs
       const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 62
       const lfo = ac.createOscillator(); lfo.frequency.value = 23; const lg = ac.createGain(); lg.gain.value = 14; lfo.connect(lg); lg.connect(o.frequency)

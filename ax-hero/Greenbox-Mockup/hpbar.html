@@ -254,7 +254,7 @@ const DEF = {
   // simple by default: the game blurred behind, the big logo + app icon, one fat PLAY NOW! button
   ec: { start: 0.2, grow: 0.6, ease: 'back', x: 0.5, y: 0.5, w: 0.86, back: 'blur', blur: 26, panel: false, panelColor: '#ffffff', panelAlpha: 1, radius: 56, dim: 0.12, bgColor: '#000000', title: 'XP HERO', titleColor: '#ffc21a', sub: '', stars: 0, cta: 'PLAY NOW!', ctaColor: '#3cc41a', ctaText: '#ffffff', pulse: true, gap: 0.12, hold: 2 },
   // video FX: blur / pixel masks (tracked), frames with a picture / video inside, red damage corners
-  fx: { masks: [], sel: null, rec: false, trans: [], open: { blur: true, media: false, trans: true, vig: false }, vig: { on: false, color: '#ff0000', size: 0.42, strength: 0.85, dur: 0.6, hits: [1.5, 4], fromHp: true, low: false } },
+  fx: { masks: [], sel: null, rec: false, trans: [], open: { blur: true, media: false, trans: true, vig: false }, vig: { on: false, color: '#ff0000', size: 0.42, strength: 0.85, dur: 0.6, hits: [], fromHp: false, low: false } },
   events: [{ t: 2, kind: 'dmg', v: 250 }, { t: 4.5, kind: 'dmg', v: 420 }, { t: 6, kind: 'heal', v: 300 }, { t: 8, kind: 'dmg', v: 600 }]
 };
 if (window.GBLY) Object.assign(DEF, GBLY.defaults()); // ⬆ upgrade cards, 🗺 minimap, 🎒 inventory (gb-layouts.js)
@@ -262,6 +262,8 @@ if (window.GBLY) Object.assign(DEF, GBLY.defaults()); // ⬆ upgrade cards, 🗺
 function merge (a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; } return a; }
 let S = (() => { try { const s = JSON.parse(localStorage.getItem('gb.hpbar') || 'null'); if (s && s.ec && s.ec.back === undefined) delete s.ec; /* the first end card design: start from the simple one */ return s ? merge(structuredClone(DEF), s) : structuredClone(DEF); } catch (e) { return structuredClone(DEF); } })();
 { const p = (location.search.match(/[?&]page=(hp|count|fx|end|flash|up|map|inv)/) || [])[1]; if (p) S.page = p; }
+// 🩸 the red flash keeps no hits between visits: old red marks (saved hits, Health-bar hits) never come back on their own
+S.fx.vig.hits = []; S.fx.vig.fromHp = false;
 // the end card's parts (icon, logo, name, button): each with its own size, spacing, offset, anchor (gb-endcard.js)
 S.ec.layer = window.GBEC ? GBEC.fix(S.ec.layer || Object.assign(GBEC.defaults('simple'), { title: S.ec.title || 'XP HERO', cta: S.ec.cta || 'PLAY NOW!' }), 'simple') : null;
 const IMG = {}; // slot -> HTMLImageElement (kept in IndexedDB)
@@ -304,13 +306,46 @@ function idb () { return new Promise((res, rej) => { const r = indexedDB.open('g
 async function img_put (k, blob) { try { const db = await idb(); db.transaction('img', 'readwrite').objectStore('img').put(blob, k); } catch (e) {} }
 async function img_del (k) { try { const db = await idb(); db.transaction('img', 'readwrite').objectStore('img').delete(k); } catch (e) {} }
 const STORED = new Set(); // picture keys found in IndexedDB at start
+async function is_sample_logo (key, blob) {
+  if (key !== 'logo' || blob?.size !== 72526 || !globalThis.crypto?.subtle) return false;
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    return hash === '39504fd425aa1bbd208f9d9668155c3c2812fc13f7e2a8069c98624507028e03';
+  } catch (e) { return false; }
+}
 async function img_load_all () { // resolves after the stored pictures are read (their Image loads may still be running)
   try {
     const db = await idb(); const st = db.transaction('img').objectStore('img');
-    await new Promise(res => { const c = st.openCursor(); c.onsuccess = () => { const cur = c.result; if (!cur) return res(); STORED.add(cur.key); set_img(cur.key, cur.value, false); cur.continue(); }; c.onerror = res; });
+    const originalLogo = S.logo;
+    let savedLogo;
+    await new Promise(resolve => {
+      const cursor = st.openCursor();
+      cursor.onsuccess = () => {
+        const entry = cursor.result;
+        if (!entry) return resolve();
+        if (entry.key === 'logo') savedLogo = entry.value;
+        else { STORED.add(entry.key); set_img(entry.key, entry.value, false); }
+        entry.continue();
+      };
+      cursor.onerror = resolve;
+    });
+    if (savedLogo) {
+      const sample = await is_sample_logo('logo', savedLogo);
+      if (STORED.has('logo') || S.logo !== originalLogo) return;
+      if (sample) {
+        S.logo.on = false;
+        save();
+        render();
+      } else {
+        STORED.add('logo');
+        set_img('logo', savedLogo, false);
+      }
+    }
   } catch (e) {}
 }
 function set_img (k, blob, store = true) {
+  if (k === 'logo' && store) STORED.add(k);
   if (String(k).startsWith('fxm_')) { fx_media_set(k, blob, store); return; }
   const im = new Image(); im.onload = () => { IMG[k] = im; dirty = true; render(); }; im.src = URL.createObjectURL(blob);
   if (store) img_put(k, blob);
@@ -318,13 +353,12 @@ function set_img (k, blob, store = true) {
 
 /* 🎨 ready-made skins (Higgsfield, Unlimited): ui/skin = HP bar / boss / avatar frames + fills + logo, ui/inv = inventory items */
 const SKIN = {
-  hp: ['avatarFrame', 'barFrame', 'hpFill', 'mpFill', 'bossFrame', 'bossFill', 'logo'].map(k => [k, 'ui/skin/' + k + '.webp']),
+  hp: ['avatarFrame', 'barFrame', 'hpFill', 'mpFill', 'bossFrame', 'bossFill'].map(k => [k, 'ui/skin/' + k + '.webp']),
   inv: [['invFrame', 'ui/skin/invFrame.webp']].concat(['sword', 'shield', 'potion', 'bow', 'helmet', 'gem', 'boot', 'coin', 'heart', 'bolt'].map(k => ['inv_' + k, 'ui/inv/' + k + '.webp']))
 };
 async function load_skin (kind) {
   let n = 0;
   for (const [k, url] of SKIN[kind] || []) { try { const r = await fetch(url); if (!r.ok) continue; set_img(k, await r.blob()); n++; } catch (e) { /* file:// without the pictures: skip */ } }
-  if (kind === 'hp' && n) { S.logo.on = true; save(); }
   $('hint').textContent = n ? '🎨 ' + T(`Đã gắn ${n} ảnh skin mẫu (Higgsfield). Bấm ✕ cạnh từng ảnh để bỏ.`, `${n} ready-made skin pictures added (Higgsfield). ✕ next to a picture removes it.`, `${n}개 스킨 적용`) : '⚠ ' + T('Không tải được ảnh skin mẫu.', 'Could not load the skin pictures.', '스킨 불러오기 실패');
   dirty = true; render();
 }
@@ -380,6 +414,8 @@ function layout () {
     const span = 200 * u + bw, m = r => { r.x = ox + span - (r.x - ox) - (r.w || r.s || 0); };
     [L.av, L.hp, L.mp, L.frame, L.panel].forEach(m); L.name.x = ox + span - (L.name.x - ox);
   }
+  if (!S.mp.on) { L.frame.y = L.hp.y - 24 * u; L.frame.h = bh + 48 * u; } // no mana bar: the frame wraps the HP bar only (no empty lower half)
+  L.hp.framed = L.mp.framed = !!IMG.barFrame;
   L.w = 200 * u + bw; L.h = Math.max(180 * u, 150 * u + dy);
   return L;
 }
@@ -388,12 +424,12 @@ function draw_bar (c, b, frac, trail, col1, col2, back, fill, label, rtl, trailC
   c.save(); rr(c, b.x, b.y, b.w, b.h, r); c.fillStyle = back; c.fill(); c.clip();
   if (rtl) { c.translate(b.x * 2 + b.w, 0); c.scale(-1, 1); } // bar drains toward the avatar on the right
   if (trail !== null && trail > frac) { c.fillStyle = trailCol || S.hp.trail; c.fillRect(b.x, b.y, b.w * trail, b.h); }
-  if (fill) { const p = c.createPattern(fill, 'repeat-x'); const sc = b.h / fill.height; p.setTransform(new DOMMatrix().translate(b.x, b.y).scale(sc)); c.fillStyle = p; }
+  if (fill) { const p = c.createPattern(fill, 'repeat-x'); p.setTransform(new DOMMatrix().translate(b.x, b.y).scale(b.w / fill.width, b.h / fill.height)); c.fillStyle = p; } // stretched once across the bar: no tile seams
   else { const g = c.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, col1); g.addColorStop(1, col2); c.fillStyle = g; }
   c.fillRect(b.x, b.y, b.w * Math.max(0, frac), b.h);
   const gl = c.createLinearGradient(0, b.y, 0, b.y + b.h); gl.addColorStop(0, 'rgba(255,255,255,.35)'); gl.addColorStop(.5, 'rgba(255,255,255,0)'); c.fillStyle = gl; c.fillRect(b.x, b.y, b.w, b.h * 0.5);
   c.restore();
-  c.save(); rr(c, b.x, b.y, b.w, b.h, r); c.lineWidth = Math.max(2, b.h * 0.08); c.strokeStyle = 'rgba(0,0,0,.65)'; c.stroke(); c.restore();
+  if (!b.framed) { c.save(); rr(c, b.x, b.y, b.w, b.h, r); c.lineWidth = Math.max(2, b.h * 0.08); c.strokeStyle = 'rgba(0,0,0,.65)'; c.stroke(); c.restore(); } // a picture frame is the border: no 2nd rim
   if (label) { c.save(); c.font = `800 ${Math.round(b.h * 0.56)}px system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = b.h * 0.12; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(label, b.x + b.w / 2, b.y + b.h / 2 + 1); c.fillStyle = '#fff'; c.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 1); c.restore(); }
 }
 function paint (c, tt, bg) {
@@ -434,7 +470,7 @@ function paint_end (c, tt) {
 function boss_rect () { const w = S.boss.w * W, h = S.boss.h * W / 1080; return { x: S.boss.x * W - w / 2, y: S.boss.y * H, w, h, round: S.boss.round }; }
 const LAYER_COL = ['#ff3d6e', '#ff9a3d', '#ffd34d', '#5dff8a', '#4da6ff', '#b36bff'];
 function paint_boss (c, tt) {
-  const s = sim().boss, B = S.boss, b = boss_rect(), k = W / 1080;
+  const s = sim().boss, B = S.boss, b = boss_rect(), k = W / 1080; b.framed = !!IMG.bossFrame;
   const real = at(s.hp, tt), shown = at(s.shown, tt), trail = at(s.trail, tt);
   const hits = sim().ev.filter(e => e.who === 'boss' && e.kind === 'dmg' && e.t <= tt), lh = hits[hits.length - 1], since = lh ? tt - lh.t : 9;
   const shake = S.hud.shake && since < 0.3 ? Math.sin(since * 80) * (1 - since / 0.3) * 6 * k : 0;
@@ -513,16 +549,6 @@ function paint_hero (c, tt) {
   const shake = S.hud.shake && since < 0.35 ? Math.sin(since * 70) * (1 - since / 0.35) * 10 * u : 0;
   c.save(); c.translate(shake, shake * 0.4);
   if (IMG.panel) c.drawImage(IMG.panel, Lo.panel.x, Lo.panel.y, Lo.panel.w, Lo.panel.h);
-  // avatar
-  const A = Lo.av; c.save();
-  if (S.hero.shape === 'circle') { c.beginPath(); c.arc(A.x + A.s / 2, A.y + A.s / 2, A.s / 2, 0, Math.PI * 2); } else if (S.hero.shape === 'hex') { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c.lineTo(A.x + A.s / 2 + Math.cos(a) * A.s / 2, A.y + A.s / 2 + Math.sin(a) * A.s / 2); } c.closePath(); } else rr(c, A.x, A.y, A.s, A.s, A.s * 0.16);
-  c.fillStyle = '#1b2536'; c.fill(); c.clip();
-  if (IMG.avatar) { const im = IMG.avatar, k = Math.max(A.s / im.width, A.s / im.height); c.drawImage(im, A.x + (A.s - im.width * k) / 2, A.y + (A.s - im.height * k) / 2, im.width * k, im.height * k); } else { c.fillStyle = '#3a4a66'; c.font = `700 ${A.s * 0.42}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText((S.hero.name || '?')[0], A.x + A.s / 2, A.y + A.s / 2); }
-  if (since < 0.25) { c.fillStyle = `rgba(255,40,40,${0.45 * (1 - since / 0.25)})`; c.fillRect(A.x, A.y, A.s, A.s); }
-  c.restore();
-  if (IMG.avatarFrame) { const f = 224 * u; c.drawImage(IMG.avatarFrame, A.x + A.s / 2 - f / 2, A.y + A.s / 2 - f / 2, f, f); }
-  else { c.save(); c.lineWidth = 8 * u; c.strokeStyle = S.hero.ring; if (S.hero.shape === 'circle') { c.beginPath(); c.arc(A.x + A.s / 2, A.y + A.s / 2, A.s / 2, 0, Math.PI * 2); c.stroke(); } else if (S.hero.shape === 'hex') { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c.lineTo(A.x + A.s / 2 + Math.cos(a) * A.s / 2, A.y + A.s / 2 + Math.sin(a) * A.s / 2); } c.closePath(); c.stroke(); } else { rr(c, A.x, A.y, A.s, A.s, A.s * 0.16); c.stroke(); } c.restore(); }
-  if (S.hero.showLevel) { const r = 30 * u, lx = A.x + A.s * 0.84, ly = A.y + A.s * 0.84; c.beginPath(); c.arc(lx, ly, r, 0, Math.PI * 2); c.fillStyle = '#111a2b'; c.fill(); c.lineWidth = 4 * u; c.strokeStyle = S.hero.ring; c.stroke(); c.fillStyle = '#fff'; c.font = `800 ${26 * u}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(S.hero.level), lx, ly + 1); }
   // name
   c.font = `800 ${38 * u}px system-ui,sans-serif`; c.textBaseline = 'alphabetic'; c.textAlign = Lo.flip ? 'right' : 'left'; c.lineWidth = 6 * u; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(S.hero.name, Lo.name.x, Lo.name.y); c.fillStyle = '#fff'; c.fillText(S.hero.name, Lo.name.x, Lo.name.y);
   // bars
@@ -535,6 +561,16 @@ function paint_hero (c, tt) {
   }
   if (S.mp.on) draw_bar(c, Lo.mp, at(s.mp, tt) / S.mp.max, null, S.mp.c1, S.mp.c2, '#0b1730', IMG.mpFill, S.mp.numbers ? `${Math.round(at(s.mp, tt))} / ${S.mp.max}` : '', Lo.flip);
   if (IMG.barFrame) c.drawImage(IMG.barFrame, Lo.frame.x, Lo.frame.y, Lo.frame.w, Lo.frame.h);
+  // avatar (on top of the bar frame)
+  const A = Lo.av; c.save();
+  if (S.hero.shape === 'circle') { c.beginPath(); c.arc(A.x + A.s / 2, A.y + A.s / 2, A.s / 2, 0, Math.PI * 2); } else if (S.hero.shape === 'hex') { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c.lineTo(A.x + A.s / 2 + Math.cos(a) * A.s / 2, A.y + A.s / 2 + Math.sin(a) * A.s / 2); } c.closePath(); } else rr(c, A.x, A.y, A.s, A.s, A.s * 0.16);
+  c.fillStyle = '#1b2536'; c.fill(); c.clip();
+  if (IMG.avatar) { const im = IMG.avatar, k = Math.max(A.s / im.width, A.s / im.height); c.drawImage(im, A.x + (A.s - im.width * k) / 2, A.y + (A.s - im.height * k) / 2, im.width * k, im.height * k); } else { c.fillStyle = '#3a4a66'; c.font = `700 ${A.s * 0.42}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText((S.hero.name || '?')[0], A.x + A.s / 2, A.y + A.s / 2); }
+  if (since < 0.25) { c.fillStyle = `rgba(255,40,40,${0.45 * (1 - since / 0.25)})`; c.fillRect(A.x, A.y, A.s, A.s); }
+  c.restore();
+  if (IMG.avatarFrame) { const f = 224 * u; c.drawImage(IMG.avatarFrame, A.x + A.s / 2 - f / 2, A.y + A.s / 2 - f / 2, f, f); }
+  else { c.save(); c.lineWidth = 8 * u; c.strokeStyle = S.hero.ring; if (S.hero.shape === 'circle') { c.beginPath(); c.arc(A.x + A.s / 2, A.y + A.s / 2, A.s / 2, 0, Math.PI * 2); c.stroke(); } else if (S.hero.shape === 'hex') { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c.lineTo(A.x + A.s / 2 + Math.cos(a) * A.s / 2, A.y + A.s / 2 + Math.sin(a) * A.s / 2); } c.closePath(); c.stroke(); } else { rr(c, A.x, A.y, A.s, A.s, A.s * 0.16); c.stroke(); } c.restore(); }
+  if (S.hero.showLevel) { const r = 30 * u, lx = A.x + A.s * 0.84, ly = A.y + A.s * 0.84; c.beginPath(); c.arc(lx, ly, r, 0, Math.PI * 2); c.fillStyle = '#111a2b'; c.fill(); c.lineWidth = 4 * u; c.strokeStyle = S.hero.ring; c.stroke(); c.fillStyle = '#fff'; c.font = `800 ${26 * u}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(S.hero.level), lx, ly + 1); }
   // floating numbers
   if (S.hud.popups) for (const e of s.ev) {
     const a = tt - e.t; if (a < 0 || a > 0.9 || !['dmg', 'heal'].includes(e.kind) || (e.who || 'hero') !== 'hero') continue;

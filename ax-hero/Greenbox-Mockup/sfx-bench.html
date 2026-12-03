@@ -126,6 +126,7 @@ html.gbk .gb-grouptitle{margin:14px 0 6px;font-size:11px;font-weight:700;letter-
 <script src="./vendor/mp4box.all.min.js"></script>
 <script src="./vendor/mp4-muxer-5.1.3.js"></script>
 <script src="./vendor/fflate.umd.js"></script>
+<script src="./vendor/lame.min.js"></script>
 <!-- ===== Greenbox embed: cockpit theme + VI / EN / KO (active only when opened inside Greenbox) ===== -->
 <script>(function(){var r=document.documentElement,set=function(v){r.classList.toggle("gbv",v==="v");r.classList.toggle("gbk",v!=="v"&&v!=="d")};try{set(localStorage.getItem("gbc.ui")||"k")}catch(e){set("k")}addEventListener("message",function(e){if((e.origin===location.origin||(location.protocol==='file:'&&e.origin==='null'))&&e.data&&e.data.gbTheme)set(e.data.gbTheme)})})();</script>
 <script src="./gb-xp.js"></script>
@@ -147,6 +148,95 @@ html.gb-embed button.primary{background:linear-gradient(180deg,#1aa3ff,#0b6fd6)!
   var R = document.documentElement; R.classList.add('gb-embed'); R.setAttribute('data-theme','dark');
   /* EN source text -> [VI, KO] */
   var D = {
+    "New in Sound":["Mới trong Âm thanh", "사운드 새 기능"],
+    "click to hide":["bấm để ẩn", "눌러서 숨기기"],
+    "🎼 Stacking sounds your way":["🎼 Tạo tiếng stacking theo ý thích", "🎼 원하는 대로 스태킹 사운드"],
+    "Step 4 Edit sound: pick one sound, set how many hits, the gap and the pitch step; it plays do re mi fa… rising.":["Bước 4 Chỉnh âm thanh: chọn một tiếng, đặt số lần, khoảng cách và độ lên giọng; tiếng sẽ đi lên do re mi fa…", "4단계 사운드 편집: 소리 하나를 고르고 횟수, 간격, 음정 단계를 정하면 도 레 미 파… 로 올라갑니다."],
+    "Direction down = unstack: do si la sol… going down.":["Hướng xuống = unstack: do si la sol… đi xuống.", "방향 아래 = 언스택: 도 시 라 솔… 내려갑니다."],
+    "Drag the bars to bring hits closer or further apart; Shift-drag moves one hit; ↺ Even spaces them again.":["Kéo các cột để dồn các tiếng lại gần hoặc giãn ra; giữ Shift khi kéo để dời một tiếng; ↺ Đều lại để chia đều.", "막대를 끌어 간격을 좁히거나 넓히세요; Shift+드래그는 한 타만 이동; ↺ 균등은 다시 고르게."],
+    "Quiet sounds are made loud automatically; Volume boost adds more, the limiter stops clipping.":["Tiếng nhỏ được tự làm to; thanh Tăng âm lượng tăng thêm, bộ chặn giữ không bị rè.", "작은 소리는 자동으로 키워지고 볼륨 키우기로 더 키우며 리미터가 찢어짐을 막습니다."],
+    "👣 Footstep detection":["👣 Nhận diện bước chân", "👣 발소리 감지"],
+    "Step 3: pick a footstep sound, press 👣 Find the footsteps; a step sound lands on each foot down, in an even rhythm.":["Bước 3: chọn tiếng bước chân, bấm 👣 Tìm bước chân; mỗi lần chân chạm đất có một tiếng, đều nhịp.", "3단계: 발소리를 고르고 👣 발소리 찾기를 누르면 발이 닿을 때마다 일정한 박자로 소리가 붙습니다."],
+    "When the character stands still there is no step sound.":["Nhân vật đứng yên thì không có tiếng bước.", "캐릭터가 멈춰 있으면 발소리가 없습니다."],
+    "Want your own rhythm: play the video and tap F on each step.":["Muốn tự canh nhịp: phát video và bấm F mỗi lần bước.", "직접 박자를 맞추려면 영상을 재생하고 걸음마다 F를 누르세요."],
+    "Drag a box on the video around the feet if it picks the wrong part.":["Nếu nó bắt sai chỗ, kéo một khung quanh bàn chân trên video.", "엉뚱한 곳을 잡으면 영상에서 발 주위로 상자를 그리세요."],
+    "Pick the part":["Chọn đoạn", "구간 선택"],
+    "Make quiet sounds loud":["Tự làm to tiếng nhỏ", "작은 소리 자동 키우기"],
+    "Volume boost":["Tăng âm lượng", "볼륨 키우기"],
+    "Footsteps (automatic)":["Bước chân (tự động)", "발소리 (자동)"],
+    "Click a footstep sound in the list above (a thud, a crunch…), then press Find. The tool watches how the character walks and puts one step sound on every footfall, evenly. Not quite right? Press Tap the beat, play the video and press F on each footfall — 3 or 4 taps are enough.":["Bấm chọn một tiếng bước chân trong danh sách ở trên (tiếng \"chẹt\", tiếng sột soạt…), rồi bấm Tìm bước chân. Tool xem nhân vật đi thế nào và đặt một tiếng bước vào mỗi lần chân chạm đất, đều nhau. Chưa khớp? Bấm Gõ nhịp, cho video chạy và gõ phím F mỗi lần chân chạm đất — 3–4 cái là đủ.", "위 목록에서 발소리를 클릭한 뒤 발소리 찾기를 누르세요. 캐릭터가 걷는 모습을 보고 발이 땅에 닿을 때마다 발소리를 고르게 넣습니다. 안 맞으면 박자 탭을 누르고 영상을 재생하며 발이 닿을 때마다 F를 누르세요 (3–4번이면 충분)."],
+    "👣 Find the footsteps":["👣 Tìm bước chân", "👣 발소리 찾기"],
+    "▭ Mark the feet":["▭ Khoanh vùng chân", "▭ 발 영역 지정"],
+    "👆 Tap the beat (F)":["👆 Gõ nhịp (phím F)", "👆 박자 탭 (F)"],
+    "Remove footsteps":["Xoá bước chân", "발소리 삭제"],
+    "Time per step (s)":["Thời gian mỗi bước (s)", "한 걸음 시간 (s)"],
+    "Shift (ms)":["Dịch sớm / trễ (ms)", "앞/뒤 이동 (ms)"],
+    "Walks from (s)":["Bắt đầu đi từ (s)", "걷기 시작 (s)"],
+    "to (s)":["đến (s)", "끝 (s)"],
+    "Steps":["Kiểu bước", "걸음 방식"],
+    "even (same rhythm)":["đều (cùng một nhịp)", "일정 (같은 박자)"],
+    "follow the video exactly":["bám sát video", "영상 그대로"],
+    "Left / right":["Chân trái / phải", "왼발 / 오른발"],
+    "slightly different + a little random":["hơi khác nhau + ngẫu nhiên nhẹ", "약간 다르게 + 살짝 랜덤"],
+    "all identical":["giống hệt nhau", "모두 동일"],
+    "Standing still when the feet move less than":["Coi là đứng yên khi chân động dưới", "발 움직임이 이보다 적으면 멈춤"],
+    "Drag a box around the feet":["Kéo khung quanh bàn chân", "발 주위에 상자를 그리세요"],
+    "Click one of the hits found in the file, or drag on the waveform. Drag the two handles to trim, drag inside the green area to move it. Double-click = whole file.":["Bấm một tiếng tìm thấy trong file, hoặc kéo trên sóng âm. Kéo hai tay nắm để cắt đầu/cuối, kéo bên trong vùng xanh để dời cả đoạn. Bấm đúp = cả file.", "파일에서 찾은 소리를 클릭하거나 파형을 드래그하세요. 양쪽 핸들로 자르고, 초록 영역 안을 드래그해 이동. 더블클릭 = 전체."],
+    "From":["Từ", "시작"],
+    "To":["Đến", "끝"],
+    "▶ Hear the part":["▶ Nghe đoạn chọn", "▶ 구간 듣기"],
+    "Whole file":["Cả file", "전체 파일"],
+    "How it repeats":["Cách lặp", "반복 방식"],
+    "Length (s)":["Dài (giây)", "길이 (초)"],
+    "Gap between hits (s)":["Cách nhau (giây)", "간격 (초)"],
+    "Start note (semitones)":["Nốt bắt đầu (nửa cung)", "시작 음 (반음)"],
+    "Result":["Kết quả", "결과"],
+    "Each bar is one hit; the higher the bar, the higher the note.":["Mỗi cột là một lần lặp; cột càng cao thì nốt càng cao.", "막대 하나 = 한 번; 높을수록 높은 음."],
+    "Drag a bar left to pull the hits closer together, right to spread them out. Hold Shift while dragging to move only that one bar.":["Kéo một cột sang trái để dồn các tiếng lại gần nhau, sang phải để giãn ra. Giữ Shift khi kéo để chỉ dời riêng cột đó.", "막대를 왼쪽으로 끌면 간격이 좁아지고 오른쪽이면 넓어집니다. Shift를 누르고 끌면 그 막대만 이동."],
+    "↺ Even again":["↺ Đều lại", "↺ 다시 고르게"],
+    "Edit sound":["Chỉnh âm thanh", "사운드 편집"],
+    "Drop one short sound (a wood block, a coin, a pop). It repeats, each hit a note higher, for as long as you want — the rising stack / combo sound of a hyper-casual game. Save it as MP3 or send it to the sounds of step 3.":["Thả vào một tiếng ngắn (khúc gỗ, đồng xu, tiếng pop). Tiếng đó lặp lại, mỗi lần cao hơn một nốt, dài bao lâu tuỳ bạn — đúng kiểu tiếng chồng / combo của game hyper-casual. Lưu thành MP3 hoặc đưa sang danh sách âm của bước 3.", "짧은 소리(나무, 동전, 팝)를 놓으세요. 원하는 길이만큼 한 음씩 올라가며 반복됩니다 — 하이퍼캐주얼 쌓기/콤보 사운드. MP3로 저장하거나 3단계로 보내세요."],
+    "Drop a sound here":["Thả một tiếng vào đây", "여기에 소리를 놓으세요"],
+    "or click to pick one (MP3, WAV, M4A, OGG)":["hoặc bấm để chọn (MP3, WAV, M4A, OGG)", "또는 클릭해서 선택 (MP3, WAV, M4A, OGG)"],
+    "drag across the waveform to keep only one hit":["kéo ngang trên sóng âm để chỉ giữ một tiếng", "파형을 드래그해 한 번만 남기기"],
+    "Length":["Dài", "길이"],
+    "Gap between hits":["Cách nhau", "간격"],
+    "Speed up":["Nhanh dần", "가속"],
+    "Notes":["Nốt", "음계"],
+    "Major scale (do re mi)":["Thang trưởng (đô rê mi)", "장음계 (도레미)"],
+    "Pentatonic":["Ngũ cung", "5음 음계"],
+    "Semitone":["Nửa cung", "반음"],
+    "Whole tone":["Nguyên cung", "온음"],
+    "Same pitch":["Giữ nguyên cao độ", "같은 음"],
+    "Start note":["Nốt bắt đầu", "시작 음"],
+    "Notes up":["Số nốt đi lên", "올라가는 음 수"],
+    "At the top":["Lên tới đỉnh thì", "맨 위에서"],
+    "start again from the bottom":["quay lại từ nốt thấp", "처음부터 다시"],
+    "stay on the top note":["giữ nốt cao nhất", "맨 위 음 유지"],
+    "come back down":["đi xuống lại", "다시 내려가기"],
+    "Direction":["Hướng", "방향"],
+    "up — stack (do re mi fa…)":["đi lên — stack (đô rê mi fa…)", "올라감 — 스택 (도 레 미 파…)"],
+    "down — unstack (do si la sol…)":["đi xuống — unstack (đô si la sol…)", "내려감 — 언스택 (도 시 라 솔…)"],
+    "Number of notes":["Số nốt", "음 개수"],
+    "At the end of the scale":["Hết thang thì", "음계 끝에서"],
+    "start again from the first note":["bắt đầu lại từ nốt đầu", "첫 음부터 다시"],
+    "stay on the last note":["giữ nốt cuối", "마지막 음 유지"],
+    "go back the other way":["quay ngược lại", "반대로 돌아가기"],
+    "Volume":["Âm lượng", "볼륨"],
+    "▶ Preview":["▶ Nghe thử", "▶ 미리 듣기"],
+    "■ Stop":["■ Dừng", "■ 정지"],
+    "⇩ Save MP3":["⇩ Lưu MP3", "⇩ MP3 저장"],
+    "＋ Add to the sounds (step 3)":["＋ Đưa vào danh sách âm (bước 3)", "＋ 사운드 목록에 추가 (3단계)"],
+    "Render":["Xuất video", "렌더"],
+    "⇩ Sound only (.mp3)":["⇩ Chỉ tiếng (.mp3)", "⇩ 소리만 (.mp3)"],
+    "The mixed sound alone (all clips + the video's own sound if kept), as one MP3 from 0 s":["Riêng phần tiếng đã trộn (mọi clip + tiếng gốc của video nếu giữ), một file MP3 tính từ 0 s", "믹스된 소리만 (모든 클립 + 유지한 원본 소리), 0초부터 MP3 하나"],
+    "drag & drop works everywhere: videos, sounds, project files":["kéo thả được ở mọi chỗ: video, âm thanh, file project", "어디든 드래그 앤 드롭: 영상, 소리, 프로젝트 파일"],
+    "The timeline changed after this render — Save will render again with your latest clips.":["Timeline đã đổi sau lần xuất này — bấm Lưu sẽ xuất lại theo các clip mới nhất.", "렌더 후 타임라인이 바뀜 — 저장하면 최신 클립으로 다시 렌더합니다."],
+    "Rendering again with your latest timeline…":["Đang xuất lại theo timeline mới nhất…", "최신 타임라인으로 다시 렌더 중…"],
+    "Mixing the sound…":["Đang trộn tiếng…", "소리 믹스 중…"],
+    "Drop a sound first.":["Thả một tiếng vào trước đã.", "먼저 소리를 놓으세요."],
+    "Added to the sounds of step 3 — arm it there and place it on the timeline.":["Đã đưa vào danh sách âm ở bước 3 — chọn nó ở đó rồi đặt lên timeline.", "3단계 사운드에 추가됨 — 거기서 선택해 타임라인에 배치하세요."],
+    "Drop a sound file here (MP3, WAV, M4A, OGG).":["Thả file âm thanh vào đây (MP3, WAV, M4A, OGG).", "여기에 소리 파일을 놓으세요 (MP3, WAV, M4A, OGG)."],
     'Load the video':['Nạp video','영상 불러오기'],
     'MP4 or MOV straight from Blender or your editor. Nothing is uploaded; everything runs in this tab.':['MP4 hoặc MOV xuất thẳng từ Blender hay phần mềm dựng. Không upload gì cả, mọi thứ chạy trong tab này.','Blender나 편집기에서 바로 나온 MP4/MOV. 업로드 없이 이 탭에서만 처리됩니다.'],
     'Drop a video here':['Thả video vào đây','여기에 영상을 놓으세요'],
@@ -208,6 +298,14 @@ html.gb-embed button.primary{background:linear-gradient(180deg,#1aa3ff,#0b6fd6)!
   addEventListener('message', function(e){ if ((e.origin === location.origin || (location.protocol === 'file:' && e.origin === 'null')) && e.data && e.data.gbLang){ L = e.data.gbLang; all(); } });
 })();
 </script>
+<style>
+.whatsnew{padding:10px 14px!important}
+.whatsnew summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline}
+.whatsnew summary::-webkit-details-marker{display:none}
+.whatsnew .wn{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 18px;margin-top:8px;font-size:13px;line-height:1.45}
+.whatsnew ul{margin:4px 0 0;padding-left:18px}
+.whatsnew li{margin:2px 0}
+</style>
 <style>
 /* Layout: mixing-desk bench. Video monitor on the left, four numbered steps on the right, full-width timeline track below. */
 :root{
@@ -307,7 +405,27 @@ select{font:13px var(--f-body);padding:5px 6px;border:1px solid var(--line);bord
 .insp{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .insp .title{font-weight:600}
 .status{font-size:12.5px;color:var(--muted);min-height:18px}
-.status.ok{color:var(--ok)} .status.err{color:var(--accent)}
+.edcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--sunk)}
+.edhead{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:14px}
+.edn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--wave);color:#05110f;font:700 12px/1 var(--f-mono,monospace)}
+.edfile{margin-left:auto;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+#fOver{position:absolute;inset:0;cursor:crosshair;display:none;z-index:3}
+#fOver.on{display:block}
+#fRect{position:absolute;border:2px dashed #3ee089;border-radius:4px;pointer-events:none;display:none;z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.edhint{font-size:12px;color:var(--muted);margin:0 0 8px}
+.edchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.edchips button{padding:4px 9px;font-size:12px;border-radius:999px}
+.edchips button.on{outline:2px solid var(--wave);outline-offset:1px}
+.edwave{width:100%;height:120px;display:block;border-radius:8px;background:rgba(0,0,0,.25);touch-action:none}
+.edruler{width:100%;height:18px;display:block}
+.edpat{width:100%;height:110px;display:block;border-radius:8px;background:rgba(0,0,0,.25)}
+.edrow{margin-top:8px;flex-wrap:wrap;gap:8px 12px}
+.edgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.edgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.edgrid label > span:first-child{text-transform:none}
+.edgrid input[type=number],.edgrid select{width:100%}
+.edpair{display:flex;gap:6px}.edpair input{flex:1;min-width:0}
+.status.ok{color:var(--ok)} .status.err{color:var(--accent)} .status.stale{color:#ffb547}
 .out video{width:100%;max-height:300px;background:#000;border-radius:6px;margin-top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
@@ -323,6 +441,7 @@ select{font:13px var(--f-body);padding:5px 6px;border:1px solid var(--line);bord
     <aside class="panel monitor">
       <div class="screen" id="screen">
         <video id="vid" playsinline preload="auto"></video>
+        <div id="fRect"></div><div id="fOver" title="Drag a box around the feet"></div>
         <div class="empty" id="vEmpty">No video yet.<br>Drop one in step 1.</div>
       </div>
       <div class="transport">
@@ -349,6 +468,13 @@ select{font:13px var(--f-body);padding:5px 6px;border:1px solid var(--line);bord
     </aside>
 
     <main class="steps">
+      <details class="panel whatsnew" id="whatsNew" open>
+        <summary><b><span aria-hidden="true">✨</span> New in Sound</b> <span class="sub">click to hide</span></summary>
+        <div class="wn">
+          <div><b>🎼 Stacking sounds your way</b><ul><li>Step 4 Edit sound: pick one sound, set how many hits, the gap and the pitch step; it plays do re mi fa… rising.</li><li>Direction down = unstack: do si la sol… going down.</li><li>Drag the bars to bring hits closer or further apart; Shift-drag moves one hit; ↺ Even spaces them again.</li><li>Quiet sounds are made loud automatically; Volume boost adds more, the limiter stops clipping.</li></ul></div>
+          <div><b>👣 Footstep detection</b><ul><li>Step 3: pick a footstep sound, press 👣 Find the footsteps; a step sound lands on each foot down, in an even rhythm.</li><li>When the character stands still there is no step sound.</li><li>Want your own rhythm: play the video and tap F on each step.</li><li>Drag a box on the video around the feet if it picks the wrong part.</li></ul></div>
+        </div>
+      </details>
       <section class="panel step active" id="s1">
         <div class="num">1</div>
         <div>
@@ -389,20 +515,97 @@ select{font:13px var(--f-body);padding:5px 6px;border:1px solid var(--line);bord
             <button id="bAll" class="primary" title="One click: the sound you armed (click it in the list) lands on every hit found in step 2.">⚡ Put the armed sound on EVERY cue</button>
             <button id="bPack" title="Each sound cut to its selection, renamed, as WAV files in one zip">⇩ Export SFX pack (.zip)</button>
             <label class="ctl"><input type="checkbox" id="alignHit" checked> align loudest point to cue</label>
-            <span class="tag">built-in sounds are synthesized for quick blocking</span>
+            <span class="tag">drag &amp; drop works everywhere: videos, sounds, project files</span>
           </div>
           <p class="hint" style="margin:0 0 8px">Rename each sound by what it is for (for example <code>impact_rock</code>, <code>coin_to_truck</code>, <code>upgrade_glitter</code>). The pack keeps your names and cuts, so whoever places the sounds knows which goes where.</p>
           <div class="lib" id="lib"></div>
+          <div class="edcard" id="footBox">
+            <div class="edhead"><span class="edn">👣</span><b>Footsteps (automatic)</b><span class="tc" id="fInfo"></span></div>
+            <div class="edhint">Click a footstep sound in the list above (a thud, a crunch…), then press Find. The tool watches how the character walks and puts one step sound on every footfall, evenly. Not quite right? Press Tap the beat, play the video and press F on each footfall — 3 or 4 taps are enough.</div>
+            <div class="row edrow" style="margin-bottom:8px">
+              <button id="fFind" class="primary">👣 Find the footsteps</button>
+              <button id="fArea">▭ Mark the feet</button>
+              <button id="fTap">👆 Tap the beat (F)</button>
+              <button id="fClear" class="ghost">Remove footsteps</button>
+              <div class="bar" id="fBar" hidden><i></i></div>
+            </div>
+            <div class="edgrid">
+              <label><span>Time per step (s) <i class="tc" id="fSpm"></i></span><input type="number" id="fPer" min="0.15" max="2" step="0.01"></label>
+              <label><span>Shift (ms) <i class="tc" id="fOffV">0 ms</i></span><input type="range" id="fOff" min="-200" max="200" step="5" value="0"></label>
+              <label><span>Walks from (s)</span><input type="number" id="fFrom" min="0" step="0.05"></label>
+              <label><span>to (s)</span><input type="number" id="fTo" min="0" step="0.05"></label>
+              <label><span>Steps</span><select id="fMode"><option value="even" selected>even (same rhythm)</option><option value="follow">follow the video exactly</option></select></label>
+              <label><span>Standing still when the feet move less than <i class="tc" id="fIdleV">30 %</i></span><input type="range" id="fIdle" min="5" max="70" step="5" value="30"></label>
+              <label><span>Left / right</span><select id="fVar"><option value="lr" selected>slightly different + a little random</option><option value="none">all identical</option></select></label>
+            </div>
+            <div class="status" id="fStat"></div>
+          </div>
         </div>
       </section>
 
       <section class="panel step" id="s4">
         <div class="num">4</div>
         <div>
-          <h2>Execute</h2>
+          <h2>Edit sound</h2>
+          <p class="sub">Drop one short sound (a wood block, a coin, a pop). It repeats, each hit a note higher, for as long as you want — the rising stack / combo sound of a hyper-casual game. Save it as MP3 or send it to the sounds of step 3.</p>
+          <div class="drop" id="eDrop" tabindex="0" role="button"><strong>Drop a sound here</strong> or click to pick one (MP3, WAV, M4A, OGG)</div>
+          <input type="file" id="eFile" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac" class="sr">
+          <div id="eBox" hidden>
+            <div class="edcard">
+              <div class="edhead"><span class="edn">1</span><b>Pick the part</b><span class="edfile"><b id="eName"></b> · <span id="eLen"></span></span></div>
+              <div class="edhint">Click one of the hits found in the file, or drag on the waveform. Drag the two handles to trim, drag inside the green area to move it. Double-click = whole file.</div>
+              <div class="edchips" id="eHits"></div>
+              <canvas id="eWave" class="edwave"></canvas>
+              <canvas id="eRuler" class="edruler"></canvas>
+              <div class="row edrow">
+                <label class="ctl">From <input type="number" id="eIn" min="0" step="0.01"> s</label>
+                <label class="ctl">To <input type="number" id="eOut" min="0" step="0.01"> s</label>
+                <span class="tc" id="eSelLen"></span>
+                <button id="eHearSel">▶ Hear the part</button><button id="eAllSel">Whole file</button>
+              </div>
+              <div class="row edrow">
+                <label class="ctl"><input type="checkbox" id="eAuto" checked> Make quiet sounds loud</label>
+                <label class="ctl">Volume boost <input type="range" id="eBoost" min="-12" max="24" step="1" value="0"></label>
+                <span class="tc" id="eBoostV"></span>
+              </div>
+            </div>
+            <div class="edcard">
+              <div class="edhead"><span class="edn">2</span><b>How it repeats</b></div>
+              <div class="edgrid">
+                <label><span>Length (s)</span><input type="number" id="eDur" min="0.2" max="60" step="0.1" value="4"></label>
+                <label><span>Gap between hits (s)</span><input type="number" id="eGap" min="0.03" max="3" step="0.01" value="0.25"></label>
+                <label><span>Speed up <i class="tc" id="eAccV"></i></span><input type="range" id="eAcc" min="0" max="15" step="0.5" value="0"></label>
+                <label><span>Notes</span><select id="eScale"><option value="major" selected>Major scale (do re mi)</option><option value="penta">Pentatonic</option><option value="semi">Semitone</option><option value="whole">Whole tone</option><option value="same">Same pitch</option></select></label>
+                <label><span>Start note (semitones)</span><input type="number" id="eStart" min="-24" max="24" step="1" value="0"></label>
+                <label><span>Direction</span><select id="eDir"><option value="up" selected>up — stack (do re mi fa…)</option><option value="down">down — unstack (do si la sol…)</option></select></label>
+                <label><span>Number of notes</span><input type="number" id="eSteps" min="1" max="24" step="1" value="8"></label>
+                <label><span>At the end of the scale</span><select id="eTop"><option value="loop" selected>start again from the first note</option><option value="hold">stay on the last note</option><option value="bounce">go back the other way</option></select></label>
+                <label><span>Volume <i class="tc" id="eVV"></i></span><span class="edpair"><input type="range" id="eV0" min="10" max="150" step="5" value="90"><input type="range" id="eV1" min="10" max="150" step="5" value="100"></span></label>
+              </div>
+            </div>
+            <div class="edcard">
+              <div class="edhead"><span class="edn">3</span><b>Result</b><span class="tc" id="eInfo"></span></div>
+              <div class="edhint">Each bar is one hit; the higher the bar, the higher the note.</div>
+              <div class="edhint">Drag a bar left to pull the hits closer together, right to spread them out. Hold Shift while dragging to move only that one bar.</div>
+              <canvas id="ePat" class="edpat"></canvas>
+              <div class="row edrow">
+                <button id="ePlay" class="primary">▶ Preview</button><button id="eStop">■ Stop</button><button id="eEven" hidden>↺ Even again</button>
+                <button id="eMp3">⇩ Save MP3</button><button id="eToLib">＋ Add to the sounds (step 3)</button>
+              </div>
+              <div class="status" id="eStat"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel step" id="s5">
+        <div class="num">5</div>
+        <div>
+          <h2>Render</h2>
           <p class="sub">Mixes every clip and writes it into the video. The picture is copied without re-encoding, so it keeps full quality and finishes in seconds.</p>
           <div class="row">
             <button id="bExport" class="primary" disabled>Render MP4 with sound</button>
+            <button id="bSfxMp3" disabled title="The mixed sound alone (all clips + the video's own sound if kept), as one MP3 from 0 s">⇩ Sound only (.mp3)</button>
             <label class="ctl"><input type="checkbox" id="limiter" checked> limiter (stops clipping)</label>
             <div class="bar" id="eBar" hidden><i></i></div>
           </div>
@@ -457,7 +660,12 @@ const SR = 48000;
 
 const S = { file: null, url: null, dur: 0, w: 0, h: 0, fps: 30, origBuf: null, motion: null, rate: 15, cues: [], lib: [], clips: [], selLib: null, selClip: null, pps: 40, outBlob: null };
 let ac = null;
-function ctx() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR }); if (ac.state === 'suspended') ac.resume(); return ac; }
+/* Safari can leave the context "interrupted" (not "suspended") after another tab or app took the sound: resume whenever it is not
+   running, and play one silent sample inside the first click so WebKit unlocks the output before a preview that starts after an await */
+function ctx() { if (!ac || ac.state === 'closed') ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR });
+  if (ac.state !== 'running') { try { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); } catch (_) {} }
+  if (!ac.__unlocked) { try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, ac.sampleRate); s.connect(ac.destination); s.start(0); ac.__unlocked = true; } catch (_) {} }
+  return ac; }
 const vid = $('vid');
 
 /* ---------------- built-in sounds (synthesized offline, no network) ---------------- */
@@ -550,6 +758,7 @@ async function loadVideo(f) {
   await new Promise((res, rej) => { vid.onloadedmetadata = res; vid.onerror = () => rej(new Error('This browser cannot play that file.')); }).catch(err => { setStatus('aStatus', err.message, 'err'); throw err; });
   S.dur = vid.duration; S.w = vid.videoWidth; S.h = vid.videoHeight;
   $('screen').style.aspectRatio = S.w + '/' + S.h;
+  Object.assign(FT, { url: null, frames: null, box: null, autoBox: null, steps: [], taps: [], dips: [], placed: false }); $('fRect').style.display = 'none'; ['fPer', 'fFrom', 'fTo'].forEach(id => $(id).value = ''); $('fInfo').textContent = ''; setStatus('fStat', '');
   S.fps = await guessFps(f);
   $('tcDur').textContent = fmt(S.dur);
   try { const ab = await f.arrayBuffer(); S.origBuf = await new OfflineAudioContext(2, SR, SR).decodeAudioData(ab); } catch (_) { S.origBuf = null; }
@@ -573,16 +782,26 @@ function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.cl
 /* ---------------- transport + live preview of the mix ---------------- */
 let live = [];
 function stopLive() { live.forEach(n => { try { n.stop(); } catch (_) {} }); live = []; }
+/* the preview goes through the same limiter as the export when "limiter" is ticked (before, only the file was limited) */
+let liveBusNode = null, liveBusLim = null;
+function liveBus() { const a = ctx(); const lim = $('limiter').checked;
+  if (!liveBusNode || liveBusNode.context !== a || liveBusLim !== lim) {
+    if (liveBusNode) { try { liveBusNode.disconnect(); } catch (_) {} }
+    liveBusNode = a.createGain(); liveBusLim = lim;
+    if (lim) { const comp = a.createDynamicsCompressor(); comp.threshold.value = -3; comp.knee.value = 0; comp.ratio.value = 20; comp.attack.value = 0.002; comp.release.value = 0.12; liveBusNode.connect(comp).connect(a.destination); }
+    else liveBusNode.connect(a.destination); }
+  return liveBusNode; }
 function scheduleLive() {
   stopLive(); const a = ctx(); const t0 = vid.currentTime; const now = a.currentTime + 0.03;
-  const master = $('master').value / 100;
+  const master = 1; liveBus().gain.value = $('master').value / 100; // the master is the bus gain: moving it no longer restarts (clicks) every sound
   for (const c of S.clips) {
+    if (c.foot && FT.tapping) continue;   // tapping a new rhythm: the old footsteps would only confuse the ear
     const L = S.lib.find(l => l.id === c.libId); if (!L) continue;
     const len = c.outS - c.inS; const end = c.start + len; if (end <= t0) continue;
     const skip = Math.max(0, t0 - c.start);
-    const src = a.createBufferSource(); src.buffer = L.buf; const g = a.createGain();
+    const src = a.createBufferSource(); src.buffer = L.buf; src.playbackRate.value = c.rate || 1; const g = a.createGain();
     clipEnvelope(g.gain, c, now + (c.start - t0), master, skip);
-    src.connect(g).connect(a.destination); src.start(Math.max(now, now + c.start - t0), c.inS + skip, len - skip); live.push(src);
+    src.connect(g).connect(liveBus()); src.start(Math.max(now, now + c.start - t0), c.inS + skip, len - skip); live.push(src);
   }
 }
 function clipEnvelope(p, c, when, master, skip = 0) {
@@ -593,6 +812,7 @@ function clipEnvelope(p, c, when, master, skip = 0) {
 }
 function applyAudioRouting() { vid.muted = !(S.origBuf && $('keepOrig').checked); }
 $('keepOrig').onchange = applyAudioRouting;
+$('limiter').addEventListener('change', () => { if (!vid.paused) scheduleLive(); });
 $('bPlay').onclick = togglePlay;
 function togglePlay() { if (!S.url) return; ctx(); vid.paused ? vid.play() : vid.pause(); }
 vid.addEventListener('play', () => { $('bPlay').textContent = '❚❚ Pause'; if (vid.playbackRate === 1) scheduleLive(); });
@@ -611,7 +831,7 @@ let scrubbing = false; const scrub = $('scrub');
 scrub.addEventListener('input', () => { scrubbing = true; if (S.dur) seek(scrub.value / 1000 * S.dur); });
 ['change', 'pointerup', 'pointercancel', 'blur'].forEach(ev => scrub.addEventListener(ev, () => { scrubbing = false; }));
 $('speed').onchange = e => { vid.playbackRate = +e.target.value; $('speedNote').hidden = vid.playbackRate === 1; if (!vid.paused) { vid.playbackRate === 1 ? scheduleLive() : stopLive(); } };
-$('master').oninput = () => { if (!vid.paused) scheduleLive(); };
+$('master').oninput = () => { if (liveBusNode) liveBusNode.gain.setTargetAtTime($('master').value / 100, liveBusNode.context.currentTime, 0.015); };
 
 /* ---------------- step 2: analysis ---------------- */
 $('bAnalyze').onclick = analyze;
@@ -691,7 +911,13 @@ const s3 = $('s3');
 ['dragleave', 'drop'].forEach(ev => s3.addEventListener(ev, e => { if (ev === 'dragleave' && s3.contains(e.relatedTarget)) return; s3.classList.remove('over'); }));
 s3.addEventListener('drop', e => { e.preventDefault(); const fs = [...e.dataTransfer.files].filter(isAudio); if (fs.length) addAudioFiles(fs); else setStatus('aStatus', 'Drop audio files here (WAV, MP3, M4A, OGG, FLAC).', 'err'); });
 addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { if (e.defaultPrevented) return; e.preventDefault(); const fs = [...(e.dataTransfer?.files || [])].filter(isAudio); if (fs.length) addAudioFiles(fs); });
+/* drag & drop works everywhere: a video loads (step 1), sounds join the library (or the editor when dropped on step 4),
+   a project .zip / .json opens. The step drop zones above handle their own drops first. */
+addEventListener('drop', e => { if (e.defaultPrevented) return; e.preventDefault(); const all = [...(e.dataTransfer?.files || [])]; if (!all.length) return;
+  const v = all.find(f => f.type.startsWith('video') || /\.(mp4|mov|m4v|webm)$/i.test(f.name)); if (v) loadVideo(v);
+  const p = all.find(f => /\.(zip|json)$/i.test(f.name)); if (p) openProject(p);
+  const au = all.filter(isAudio); if (!au.length) return;
+  if (e.target && e.target.closest && e.target.closest('#s4')) edLoad(au[0]); else addAudioFiles(au); });
 function renderLib() {
   const box = $('lib'); box.innerHTML = '';
   for (const L of S.lib) {
@@ -736,14 +962,16 @@ function drawWave(cv, L) {
 }
 function peakIn(L, a, b) { const d0 = L.buf.getChannelData(0); const i0 = Math.floor(a * SR), i1 = Math.min(d0.length, Math.floor(Math.min(b, a + 0.6) * SR)); let best = i0, bv = 0;
   for (let i = i0; i < i1; i += 8) { const v = Math.abs(d0[i]); if (v > bv) { bv = v; best = i; } } return best / SR; }
-function hearLib(L, inS = L.inS, outS = L.outS, gainDb = 0) { stopLive(); const a = ctx(); const s = a.createBufferSource(); s.buffer = L.buf; const g = a.createGain(); g.gain.value = Math.pow(10, gainDb / 20); s.connect(g).connect(a.destination); s.start(0, inS, outS - inS); live.push(s); }
+let audition = null; /* auditioning a library sound uses its own voice: the timeline's scheduled sounds keep playing */
+function hearLib(L, inS = L.inS, outS = L.outS, gainDb = 0) { if (audition) { try { audition.stop(); } catch (_) {} } const a = ctx(); const s = a.createBufferSource(); s.buffer = L.buf; const g = a.createGain(); g.gain.value = Math.pow(10, gainDb / 20); s.connect(g).connect(liveBus()); s.start(0, inS, outS - inS); audition = s; }
 
 /* ---------------- clips on the timeline ---------------- */
 function addClipAt(t, fromCue) {
   const L = S.lib.find(l => l.id === S.selLib); if (!L || !S.url) return;
-  let start = t; if ($('alignHit').checked) start = t - (peakIn(L, L.inS, L.outS) - L.inS);
+  let start = t, inS = L.inS; if ($('alignHit').checked) start = t - (peakIn(L, L.inS, L.outS) - L.inS);
+  if (start < 0) { inS = Math.min(L.outS - 0.01, L.inS - start); start = 0; } // too close to 0: cut the head so the peak still lands on the cue
   pushUndo();
-  const c = { id: uid(), libId: L.id, name: L.name, inS: L.inS, outS: L.outS, start: Math.max(0, start), gain: 0, fadeIn: 0, fadeOut: 40, cue: t };
+  const c = { id: uid(), libId: L.id, name: L.name, inS, outS: L.outS, start, gain: 0, fadeIn: 0, fadeOut: 40, cue: t };
   S.clips.push(c); selectOnly(c.id); packLanes();
   const x = X(c.start); if (x < 0 || x > sc.clientWidth - 80) sc.scrollLeft = Math.max(0, sc.scrollLeft + x - 80);
   S.flash = { id: c.id, t: performance.now() }; drawTL(); showInsp(); stepState(); if (!vid.paused) scheduleLive();
@@ -828,6 +1056,9 @@ function drawTL() {
   else { g.fillStyle = muted; g.fillText('Load a video in step 1', 26, gy + gh / 2); }
   const laneTop = TL.ruler + TL.graph;
   g.fillStyle = line; g.fillRect(0, laneTop, W, 1);
+  if (FT.steps.length && FT.segs) { g.fillStyle = 'rgba(62,224,137,.28)'; for (const w of FT.segs) { const x0 = X(w.a), x1 = X(w.b); if (x1 > 0 && x0 < W) g.fillRect(x0, laneTop - 3, Math.max(2, x1 - x0), 3); } }
+  if (FT.steps.length || FT.taps.length) { g.fillStyle = '#3ee089'; for (const t of FT.steps) { const x = X(t); if (x < -4 || x > W + 4) continue; g.fillRect(x - 0.5, laneTop - 12, 1.5, 12); g.beginPath(); g.arc(x, laneTop - 13, 2.5, 0, 7); g.fill(); }
+    g.fillStyle = '#ffd24a'; for (const t of FT.taps) { const x = X(t); g.beginPath(); g.moveTo(x - 4, laneTop - 2); g.lineTo(x + 4, laneTop - 2); g.lineTo(x, laneTop - 9); g.fill(); } }
   for (const c of S.cues) { if (c.t < t0 - 1 || c.t > t1 + 1) continue; const x = X(c.t); g.fillStyle = css('--mark'); g.globalAlpha = c.manual || c.z >= (S.zMed || 0) ? 0.9 : 0.45; g.fillRect(x - 0.5, TL.ruler, 1.5, H - TL.ruler); g.globalAlpha = 1;
     g.beginPath(); g.moveTo(x - 5, TL.ruler); g.lineTo(x + 5, TL.ruler); g.lineTo(x, TL.ruler + 7); g.fill();
     if (c.label && S.pps >= 25) { g.save(); g.translate(x + 3, TL.ruler + 10); g.rotate(-Math.PI / 2); g.fillStyle = css('--mark'); g.textAlign = 'right'; g.fillText(c.label.slice(0, 14), 0, 0); g.restore(); } }
@@ -898,11 +1129,13 @@ function stepState() {
   $('s1').classList.toggle('done', has); $('s1').classList.toggle('active', !has);
   $('s2').classList.toggle('done', has && an); $('s2').classList.toggle('active', has && !an);
   $('s3').classList.toggle('done', cl); $('s3').classList.toggle('active', has && !cl && an);
-  $('s4').classList.toggle('active', cl); $('bExport').disabled = !has || (!cl && !S.origBuf); $('bClear').disabled = !cl; $('bSaveProj').disabled = !cl;
+  $('s5').classList.toggle('active', cl); $('bExport').disabled = !has || (!cl && !S.origBuf); $('bSfxMp3').disabled = !has || (!cl && !S.origBuf); $('bClear').disabled = !cl; $('bSaveProj').disabled = !cl;
 }
 (function tick() { if (S.url) { $('tcNow').textContent = fmt(vid.currentTime); if (!scrubbing && S.dur) scrub.value = Math.round(vid.currentTime / S.dur * 1000); if (!vid.paused || tdrag) { follow(); drawTL(); } } requestAnimationFrame(tick); })();
 vid.addEventListener('seeked', drawTL);
-addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && e.key !== 'Escape') return;
+addEventListener('keydown', e => {   /* while tapping footsteps, F always taps (even if a name box still has the focus) */
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && FT.tapping) { e.preventDefault(); if (!e.repeat) footTap(); return; }
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && e.key !== 'Escape') return;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
@@ -922,15 +1155,184 @@ addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(document.act
   else if (e.key === 'j' || e.key === 'J') seek(vid.currentTime - 1); else if (e.key === 'l' || e.key === 'L') seek(vid.currentTime + 1);
   else if (e.key === '[') jumpCue(-1); else if (e.key === ']') jumpCue(1); });
 
+/* ---------------- step 3: 👣 footsteps (automatic) ----------------
+   Scan the video at up to 30 fps (small grey frames, in memory only), find where the character moves, take the lower part of
+   that area = the feet (or the box the user drew), and measure how much the feet move each frame. A foot lands when the
+   swinging foot stops: a dip in that curve. The step time comes from the curve's autocorrelation; "even" fits one straight
+   rhythm t = t0 + k · step through the dips, "follow" uses every dip as it is. Tapping F while the video plays gives the
+   rhythm by hand. The step sound is the one armed in the list; clips made here carry foot: true and are replaced each time. */
+const FT = { url: null, frames: null, W: 0, H: 0, rate: 30, n: 0, box: null, autoBox: null, sig: null, dips: [], per: 0, t0: 0, from: 0, to: 0, steps: [], taps: [], tapping: false, placed: false };
+const fHash = k => { let h = Math.imul((k + 1) | 0, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; h ^= h >>> 16; return (h >>> 0) / 4294967296; };   // same "random" for the same step every time
+async function footScan() {
+  if (FT.frames && FT.url === S.url) return true;
+  const bar = $('fBar'), fill = bar.firstElementChild; bar.hidden = false;
+  const rate = Math.min(30, Math.max(10, Math.round(S.fps) || 30)); const W = 96, H = Math.max(24, Math.min(200, Math.round(96 * S.h / S.w)));
+  const v2 = document.createElement('video'); v2.muted = true; v2.preload = 'auto'; v2.playsInline = true; v2.src = S.url;
+  await new Promise(r => v2.onloadeddata = r);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true });
+  const n = Math.max(2, Math.floor(S.dur * rate)); const frames = new Uint8Array(n * W * H);
+  const seekTo = t => new Promise(r => { v2.onseeked = r; v2.currentTime = t; });
+  for (let i = 0; i < n; i++) {
+    await seekTo(Math.min(S.dur - 0.001, (i + 0.5) / rate)); cx.drawImage(v2, 0, 0, W, H); const d = cx.getImageData(0, 0, W, H).data;
+    for (let p = 0, q = i * W * H; p < d.length; p += 4, q++) frames[q] = (77 * d[p] + 150 * d[p + 1] + 29 * d[p + 2]) >> 8;
+    if (i % 6 === 0) { fill.style.width = (100 * i / n).toFixed(1) + '%'; setStatus('fStat', edT('Đang xem nhân vật đi… ', 'Watching the walk… ', '걷는 모습 분석 중… ') + Math.round(100 * i / n) + '%'); await new Promise(r => setTimeout(r, 0)); }
+  }
+  Object.assign(FT, { url: S.url, frames, W, H, rate, n }); fill.style.width = '100%'; setTimeout(() => bar.hidden = true, 500);
+  return true;
+}
+/* where the character is: pixels that change a lot over the whole video; the feet = the lowest ~30 % of that area */
+function footAutoBox() {
+  const { frames, W, H, n } = FT, P = W * H, M = new Float32Array(P);
+  for (let i = 1; i < n; i++) { const a = i * P, b = a - P; for (let q = 0; q < P; q++) { const d = frames[a + q] - frames[b + q]; M[q] += d < 0 ? -d : d; } }
+  let mx = 0; for (let q = 0; q < P; q++) if (M[q] > mx) mx = M[q]; if (!mx) return { x0: 0, y0: 0.6, x1: 1, y1: 1 };
+  const xs = [], ys = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (M[y * W + x] > mx * 0.2) { xs.push(x); ys.push(y); }
+  xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); const pc = (A, k) => A[Math.min(A.length - 1, Math.floor(A.length * k))];
+  const x0 = pc(xs, 0.02), x1 = pc(xs, 0.98), y0 = pc(ys, 0.02), y1 = pc(ys, 0.99), h = y1 - y0;
+  return { x0: Math.max(0, x0 - 2) / W, x1: Math.min(W, x1 + 3) / W, y0: Math.max(0, y1 - h * 0.3) / H, y1: Math.min(H, y1 + 3) / H };
+}
+function footSignal(box) {
+  const { frames, W, H, n } = FT, P = W * H; const X0 = Math.floor(box.x0 * W), X1 = Math.max(X0 + 1, Math.ceil(box.x1 * W)), Y0 = Math.floor(box.y0 * H), Y1 = Math.max(Y0 + 1, Math.ceil(box.y1 * H));
+  const s = new Float32Array(n), cnt = (X1 - X0) * (Y1 - Y0);
+  for (let i = 1; i < n; i++) { let sum = 0; const a = i * P, b = a - P; for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const d = frames[a + y * W + x] - frames[b + y * W + x]; sum += d < 0 ? -d : d; } s[i] = sum / cnt; }
+  s[0] = s[1]; const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = (s[Math.max(0, i - 1)] + 2 * s[i] + s[Math.min(n - 1, i + 1)]) / 4; return o;
+}
+function footAnalyse() {
+  const box = FT.box || (FT.autoBox = FT.autoBox || footAutoBox()); const s = footSignal(box), n = FT.n, R = FT.rate; FT.sig = s;
+  // where the character walks: the feet move clearly (smoothed curve above 25 % of its 90th percentile)
+  const w = Math.max(1, Math.round(R * 0.25)), sm = s.map((_, i) => { let a = 0, c = 0; for (let k = i - w; k <= i + w; k++) if (k >= 0 && k < n) { a += s[k]; c++; } return a / c; });
+  /* walking vs standing still: the feet move more than "fIdle" % of their busiest level (90th percentile); pauses shorter than
+     0.4 s are part of the walk, walks shorter than 0.5 s are ignored. A standing character gets no footsteps. */
+  const p90 = [...sm].sort((a, b) => a - b)[Math.floor(n * 0.9)] || 0, thr = p90 * (+$('fIdle').value || 30) / 100; let segs = [], st = -1;
+  for (let i = 0; i <= n; i++) { const on = i < n && sm[i] > thr; if (on && st < 0) st = i; if (!on && st >= 0) { segs.push([st, i - 1]); st = -1; } }
+  segs = segs.reduce((o, g) => { const l = o[o.length - 1]; if (l && g[0] - l[1] < 0.4 * R) l[1] = g[1]; else o.push(g); return o; }, []).filter(g => g[1] - g[0] >= 0.5 * R);
+  if (!segs.length) segs = [[0, n - 1]];
+  let a = segs[0][0], b = segs[segs.length - 1][1];
+  // step time: first strong autocorrelation peak between 0.2 s and 1.3 s (the strongest is often the full stride = 2 steps)
+  const seg = Array.from(s.slice(a, b + 1)); const mw = Math.round(R * 0.6); const x = seg.map((v, i) => { let t = 0, c = 0; for (let k = i - mw; k <= i + mw; k++) if (k >= 0 && k < seg.length) { t += seg[k]; c++; } return v - t / c; });
+  const r0 = x.reduce((t, v) => t + v * v, 0) || 1, lo = Math.max(2, Math.round(0.2 * R)), hi = Math.min(x.length - 2, Math.round(1.3 * R)), r = [];
+  for (let L = 0; L <= hi + 1; L++) { let t = 0; for (let i = 0; i + L < x.length; i++) t += x[i] * x[i + L]; r[L] = t / r0 * x.length / Math.max(1, x.length - L); }
+  let best = -1; const peaks = []; for (let L = lo; L <= hi; L++) if (r[L] > r[L - 1] && r[L] >= r[L + 1]) { peaks.push(L); best = Math.max(best, r[L]); }
+  let per = 0; const pk = peaks.find(L => r[L] >= best * 0.7);
+  if (pk) { const y1 = r[pk - 1], y2 = r[pk], y3 = r[pk + 1], den = y1 - 2 * y2 + y3; per = (pk + (den ? 0.5 * (y1 - y3) / den : 0)) / R; }
+  // dips of the feet curve, at least 0.6 step apart
+  const gap = per ? per * 0.6 : 0.25, half = Math.max(1, Math.round(gap * R / 2)), dips = [];
+  for (let i = a; i <= b; i++) { let ok = true; for (let k = i - half; k <= i + half && ok; k++) if (k !== i && k >= a && k <= b && (s[k] < s[i] || (s[k] === s[i] && k < i))) ok = false; if (ok && i > a && i < b) dips.push(i / R); }
+  /* the dip is mid-stance (both feet slow); the foot LANDS earlier, where the swing's motion falls through half-way from its
+     peak to the dip (checked frame by frame on a Mixamo walk: the heel touches 5–8 frames before the dip) */
+  const back = Math.round(0.7 * (per || 0.5) * R);
+  const lands = dips.map(t => { const di = Math.round(t * R); let pi = di; for (let k = Math.max(a, di - back); k < di; k++) if (s[k] > s[pi]) pi = k;
+    const mid = (s[pi] + s[di]) / 2; let k = di; while (k > pi && s[k] < mid) k--; if (k >= di) return t;
+    const f = s[k] === s[k + 1] ? 0 : (s[k] - mid) / (s[k] - s[k + 1]); return (k + Math.min(1, Math.max(0, f))) / R; });
+  FT.segs = segs.map(g => ({ a: g[0] / R, b: g[1] / R })); FT.segs.forEach(g => g.lands = lands.filter(t => t >= g.a - 0.15 && t <= g.b + 0.15));
+  FT.dips = FT.segs.flatMap(g => g.lands); FT.mids = dips; FT.from = 0; FT.to = S.dur;
+  if (!per && lands.length > 2) per = (lands[lands.length - 1] - lands[0]) / (lands.length - 1);
+  if (FT.tapPer) per = FT.tapPer;   // the user's tapped rhythm wins over the measured one
+  FT.per = per || 0.5; FT.t0 = footFitT0(FT.dips.length ? FT.dips : lands, FT.per);
+  return { per: FT.per, dips: dips.length, box };
+}
+/* one straight rhythm through the dips: number each dip by the step it belongs to, least-squares line, drop far ones, refit */
+function footFit(ts, per) {
+  if (!ts.length) return { t0: 0, per }; if (ts.length === 1) return { t0: ts[0], per };
+  let t0 = ts[0], p = per;
+  for (let pass = 0; pass < 3; pass++) {
+    const pts = ts.map(t => ({ t, k: Math.round((t - t0) / p) })).filter(o => Math.abs(o.t - (t0 + o.k * p)) < p * (pass ? 0.25 : 0.45));
+    if (pts.length < 2) break; const m = pts.length, sk = pts.reduce((a, o) => a + o.k, 0), st = pts.reduce((a, o) => a + o.t, 0), skk = pts.reduce((a, o) => a + o.k * o.k, 0), skt = pts.reduce((a, o) => a + o.k * o.t, 0), den = m * skk - sk * sk;
+    if (!den) break; p = (m * skt - sk * st) / den; t0 = (st - p * sk) / m;
+  }
+  return { t0, per: p };
+}
+function footFitT0(ts, per) { return footFit(ts, per).t0; }
+function footSteps() {
+  const per = Math.max(0.12, +$('fPer').value || FT.per), off = (+$('fOff').value || 0) / 1000, from = +$('fFrom').value || 0, to = Math.min(S.dur, +$('fTo').value || S.dur);
+  const segs = FT.segs && FT.segs.length ? FT.segs : [{ a: 0, b: S.dur, lands: [] }], ts = [];
+  for (const g of segs) {   // each walk on its own: a stop and a new start restart the rhythm
+    const a = Math.max(g.a, from), b = Math.min(g.b, to); if (b - a < 0.15) continue; const L = g.lands.filter(t => t >= a - 0.15 && t <= b + 0.15);
+    if ($('fMode').value === 'follow' && L.length) { ts.push(...L); continue; }
+    let t0 = FT.t0; if (L.length) { const r = L.map(t => { let d = (t - L[0]) % per; if (d > per / 2) d -= per; if (d < -per / 2) d += per; return d; }).sort((x, y) => x - y); t0 = L[0] + r[r.length >> 1]; }
+    const lo = L.length ? L[0] - per * 0.3 : a - 0.02, hi = L.length ? L[L.length - 1] + per * 0.3 : b + 0.02;
+    for (let k = Math.ceil((lo - t0) / per); k <= Math.floor((hi - t0) / per); k++) ts.push(t0 + k * per); }
+  return ts.map(t => t + off).filter(t => t >= Math.max(0, from - 0.02) && t <= to + 0.02 && t < S.dur);
+}
+function footArmed() { return S.lib.find(l => l.id === S.selLib) || null; }
+function footPlace(quiet) {
+  FT.steps = footSteps(); const L = footArmed();
+  const per = +$('fPer').value || FT.per; $('fSpm').textContent = per ? '≈ ' + Math.round(60 / per) + edT(' bước/phút', ' steps/min', ' 걸음/분') : '';
+  $('fInfo').textContent = FT.steps.length ? FT.steps.length + edT(' bước', ' steps', ' 걸음') : '';
+  if (!L) { drawTL(); setStatus('fStat', edT('Đã tìm được nhịp bước. Bấm chọn một tiếng bước chân trong danh sách ở trên (hoặc thả file âm thanh vào), tool sẽ tự gắn vào.', 'Rhythm found. Click a footstep sound in the list above (or drop one in) and it is placed on every step.', '박자를 찾았습니다. 위 목록에서 발소리를 클릭하면 자동으로 배치됩니다.'), 'err'); return 0; }
+  pushUndo(); S.clips = S.clips.filter(c => !c.foot);
+  const lr = $('fVar').value === 'lr', pk = $('alignHit').checked ? peakIn(L, L.inS, L.outS) - L.inS : 0;
+  FT.steps.forEach((t, k) => { let start = t - pk, inS = L.inS; if (start < 0) { inS = Math.min(L.outS - 0.01, L.inS - start); start = 0; }
+    const gain = lr ? Math.round(((k % 2 ? -1.5 : 0) + (fHash(k) - 0.5) * 2) * 10) / 10 : 0, rate = lr ? +((k % 2 ? 0.97 : 1) * (1 + (fHash(k + 99) - 0.5) * 0.04)).toFixed(4) : 1;
+    S.clips.push({ id: uid(), libId: L.id, name: L.name, inS, outS: L.outS, start, gain, fadeIn: 0, fadeOut: 40, cue: t, rate, foot: true }); });
+  FT.placed = true; selectOnly(null); packLanes(); showInsp(); drawTL(); stepState(); if (!vid.paused) scheduleLive();
+  const walks = (FT.segs || []).filter(g => g.b - g.a > 0.15).map(g => g.a.toFixed(1) + '–' + g.b.toFixed(1) + ' s').join(', '), still = (FT.segs || []).length > 1;
+  if (!quiet) setStatus('fStat', edT(`Đã gắn "${L.name}" vào ${FT.steps.length} bước, mỗi bước ${per.toFixed(2)} s.` + (walks ? ` Đang đi: ${walks}${still ? ' — lúc đứng yên ở giữa không có tiếng bước' : ''}.` : '') + ` Bấm ▶ Play để nghe; chỉnh Dịch sớm/trễ nếu tiếng hơi lệch chân.`, `"${L.name}" placed on ${FT.steps.length} steps, one every ${per.toFixed(2)} s. Press ▶ Play to check; use Shift if it lands a bit early or late.`, `"${L.name}"을(를) ${FT.steps.length}걸음에 배치 (${per.toFixed(2)} s 간격). ▶ 재생으로 확인하세요.`), 'ok');
+  return FT.steps.length;
+}
+function footFill() { $('fPer').value = FT.per.toFixed(3); $('fFrom').value = FT.from.toFixed(2); $('fTo').value = FT.to.toFixed(2); }
+async function footFind() {
+  if (!S.url) { setStatus('fStat', edT('Thả video vào bước 1 trước.', 'Load the video in step 1 first.', '먼저 1단계에서 영상을 불러오세요.'), 'err'); return null; }
+  $('fFind').disabled = true;
+  try { await footScan(); FT.taps = []; FT.tapPer = null; const r = footAnalyse(); footFill(); footShowBox(); footPlace(); return { per: +FT.per.toFixed(3), t0: +FT.t0.toFixed(3), from: FT.from, to: FT.to, dips: FT.dips.map(t => +t.toFixed(3)), steps: FT.steps.map(t => +t.toFixed(3)), box: r.box }; }
+  finally { $('fFind').disabled = false; }
+}
+/* ▭ mark the feet: drag a box on the video; the curve is measured inside it */
+const fOver = $('fOver'), fRect = $('fRect');
+function vidRect() { const r = $('screen').getBoundingClientRect(), k = Math.min(r.width / S.w, r.height / S.h), w = S.w * k, h = S.h * k; return { x: (r.width - w) / 2, y: (r.height - h) / 2, w, h, r }; }
+function footShowBox() { const b = FT.box || FT.autoBox; if (!b || !S.w) { fRect.style.display = 'none'; return; } const v = vidRect();
+  Object.assign(fRect.style, { display: 'block', left: v.x + b.x0 * v.w + 'px', top: v.y + b.y0 * v.h + 'px', width: (b.x1 - b.x0) * v.w + 'px', height: (b.y1 - b.y0) * v.h + 'px', borderStyle: FT.box ? 'solid' : 'dashed' }); }
+addEventListener('resize', () => footShowBox());
+$('fArea').onclick = () => { if (!S.url) { setStatus('fStat', edT('Thả video vào bước 1 trước.', 'Load the video in step 1 first.', '먼저 1단계에서 영상을 불러오세요.'), 'err'); return; } vid.pause(); fOver.classList.toggle('on');
+  if (fOver.classList.contains('on')) { $('screen').scrollIntoView({ block: 'nearest' }); setStatus('fStat', edT('Kéo một khung quanh hai bàn chân trên video (bên trái).', 'Drag a box around the feet on the video (left).', '왼쪽 영상에서 발 주위에 상자를 그리세요.')); } };
+let fDrag = null;
+fOver.onpointerdown = e => { try { fOver.setPointerCapture(e.pointerId); } catch (_) {} const v = vidRect(); fDrag = { v, a: [(e.clientX - v.r.left - v.x) / v.w, (e.clientY - v.r.top - v.y) / v.h] }; };
+fOver.onpointermove = e => { if (!fDrag) return; const v = fDrag.v, b = [(e.clientX - v.r.left - v.x) / v.w, (e.clientY - v.r.top - v.y) / v.h], c = x => Math.min(1, Math.max(0, x));
+  FT.box = { x0: c(Math.min(fDrag.a[0], b[0])), x1: c(Math.max(fDrag.a[0], b[0])), y0: c(Math.min(fDrag.a[1], b[1])), y1: c(Math.max(fDrag.a[1], b[1])) }; footShowBox(); };
+fOver.onpointerup = async () => { if (!fDrag) return; fDrag = null; fOver.classList.remove('on'); const b = FT.box; if (!b || b.x1 - b.x0 < 0.02 || b.y1 - b.y0 < 0.02) { FT.box = null; footShowBox(); return; }
+  await footScan(); FT.taps = []; footAnalyse(); footFill(); footPlace(); };
+/* 👆 tap the beat: F on each footfall while the video plays; the taps give the rhythm, the rest fills itself */
+/* each F plays the step sound at once (the ear follows the beat) and only stores the time: the timeline is redrawn by the
+   playback loop anyway. Before, every F redrew the timeline and the old footsteps kept playing under the taps (felt laggy). */
+function footTap() { if (!FT.tapping) return; FT.taps.push(vid.currentTime); const L = footArmed(); if (L) hearLib(L);
+  $('fTap').textContent = edT('✓ Xong (', '✓ Done (', '✓ 완료 (') + FT.taps.length + ')'; }
+function footTapsDone() {
+  FT.tapping = false; $('fTap').classList.remove('primary'); $('fTap').textContent = edT('👆 Gõ nhịp (phím F)', '👆 Tap the beat (F)', '👆 박자 탭 (F)');
+  const t = FT.taps; if (t.length < 2) { setStatus('fStat', edT('Cần ít nhất 2 lần gõ F.', 'Tap F at least twice.', 'F를 2번 이상 누르세요.'), 'err'); return; }
+  t.sort((a, b) => a - b); const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b), med = d[d.length >> 1]; const f = footFit(t, med);
+  vid.pause(); FT.tapPer = f.per; scheduleAfterTaps(f, t.slice()); }
+/* the taps give the rhythm; the video still decides where the character walks or stands, and the exact landing of each step */
+async function scheduleAfterTaps(f, taps) {
+  try { await footScan(); footAnalyse(); } catch (e) { console.warn(e); FT.segs = null; }
+  FT.per = f.per; if (!FT.dips.length) FT.t0 = f.t0;
+  $('fMode').value = 'even'; $('fPer').value = FT.per.toFixed(3); $('fFrom').value = '0'; $('fTo').value = S.dur.toFixed(2);
+  footPlace(); FT.taps = []; drawTL(); }
+$('fTap').onclick = () => { if (!S.url) { setStatus('fStat', edT('Thả video vào bước 1 trước.', 'Load the video in step 1 first.', '먼저 1단계에서 영상을 불러오세요.'), 'err'); return; }
+  if (FT.tapping) return footTapsDone();
+  FT.tapping = true; FT.taps = []; $('fTap').classList.add('primary'); $('fTap').textContent = edT('✓ Xong (0)', '✓ Done (0)', '✓ 완료 (0)'); if (document.activeElement) document.activeElement.blur();
+  if (vid.paused) { ctx(); vid.play(); }
+  setStatus('fStat', edT('Video đang chạy: gõ phím F mỗi lần chân chạm đất. Gõ 3–4 cái rồi bấm ✓ Xong.', 'The video plays: press F each time a foot lands. 3–4 taps, then press ✓ Done.', '영상 재생 중: 발이 닿을 때마다 F. 3–4번 누른 뒤 ✓ 완료.')); };
+$('fClear').onclick = () => { pushUndo(); S.clips = S.clips.filter(c => !c.foot); FT.steps = []; FT.placed = false; selectOnly(null); packLanes(); showInsp(); drawTL(); stepState(); $('fInfo').textContent = ''; setStatus('fStat', ''); };
+$('fFind').onclick = () => footFind().catch(err => { console.error(err); setStatus('fStat', err.message, 'err'); });
+['fPer', 'fFrom', 'fTo', 'fMode', 'fVar'].forEach(id => $(id).addEventListener('change', () => { if (FT.placed || FT.steps.length) footPlace(true); }));
+$('fIdle').addEventListener('input', () => { $('fIdleV').textContent = $('fIdle').value + ' %'; });
+$('fIdle').addEventListener('change', () => { if (FT.frames && FT.url === S.url) { const keep = +$('fPer').value; footAnalyse(); if (keep) FT.per = keep; footPlace(); } });
+$('fOff').addEventListener('input', () => { $('fOffV').textContent = (+$('fOff').value > 0 ? '+' : '') + $('fOff').value + ' ms'; });
+$('fOff').addEventListener('change', () => { if (FT.placed || FT.steps.length) footPlace(true); });
+/* the rhythm was found before any sound was armed: arming one places the steps right away */
+$('lib').addEventListener('click', () => setTimeout(() => { const L = footArmed(); if (FT.steps.length && L && !S.clips.some(c => c.foot)) footPlace(); }, 0));
+
 /* ---------------- step 4: render ---------------- */
 async function renderMix() {
   const len = Math.ceil(S.dur * SR) + 1; const oc = new OfflineAudioContext(2, len, SR); const master = $('master').value / 100;
   let bus = oc.createGain(); let out = oc.destination;
   if ($('limiter').checked) { const comp = oc.createDynamicsCompressor(); comp.threshold.value = -3; comp.knee.value = 0; comp.ratio.value = 20; comp.attack.value = 0.002; comp.release.value = 0.12; bus.connect(comp).connect(out); } else bus.connect(out);
   if (S.origBuf && $('keepOrig').checked) { const s = oc.createBufferSource(); s.buffer = S.origBuf; s.connect(bus); s.start(0); }
-  for (const c of S.clips) { const L = S.lib.find(l => l.id === c.libId); if (!L) continue; const s = oc.createBufferSource(); s.buffer = L.buf; const g = oc.createGain();
+  for (const c of S.clips) { const L = S.lib.find(l => l.id === c.libId); if (!L) continue; const s = oc.createBufferSource(); s.buffer = L.buf; s.playbackRate.value = c.rate || 1; const g = oc.createGain();
     clipEnvelope(g.gain, c, c.start, master); s.connect(g).connect(bus); s.start(c.start, c.inS, c.outS - c.inS); }
-  return oc.startRendering();
+  const buf = await oc.startRendering();
+  // the limiter (a DynamicsCompressor) delays everything by its fixed 6 ms lookahead: move the mix 288 samples earlier
+  if ($('limiter').checked) { const k = Math.round(0.006 * SR); for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); d.copyWithin(0, k); d.fill(0, d.length - k); } }
+  return buf;
 }
 function mp4Info(ab, onlyInfo) {
   return new Promise((res, rej) => { const f = MP4Box.createFile(); f.onError = rej; f.onReady = info => res(onlyInfo ? info : { f, info }); ab.fileStart = 0; f.appendBuffer(ab); f.flush(); setTimeout(() => rej(new Error('Could not read the MP4 structure.')), 8000); });
@@ -952,8 +1354,10 @@ async function remux(mix, prog) {
   const ac2 = await pickAudioCodec(); if (!ac2) throw new Error('This browser has no audio encoder (WebCodecs).');
   const isHevc = /^(hvc1|hev1)/.test(vt.codec);
   const target = new Mp4Muxer.ArrayBufferTarget();
+  // keep the phone's rotation (portrait clips are stored landscape + a 90° tkhd matrix): read the angle from the matrix
+  let rot = 0; const m = vt.matrix; if (m && m.length >= 2) rot = ((Math.round(Math.atan2(m[1] / 65536, m[0] / 65536) * 180 / Math.PI / 90) * 90) % 360 + 360) % 360;
   const mux = new Mp4Muxer.Muxer({ target, fastStart: 'in-memory', firstTimestampBehavior: 'offset',
-    video: { codec: isHevc ? 'hevc' : 'avc', width: vt.video.width, height: vt.video.height },
+    video: { codec: isHevc ? 'hevc' : 'avc', width: vt.video.width, height: vt.video.height, rotation: rot },
     audio: { codec: ac2.mux, numberOfChannels: 2, sampleRate: SR } });
   const ts = s => s * 1e6;
   const minCts = Math.min(...samples.map(s => s.cts)) / samples[0].timescale; const minDts = Math.min(...samples.map(s => s.dts)) / samples[0].timescale;
@@ -967,8 +1371,10 @@ async function remux(mix, prog) {
   enc.configure({ codec: ac2.codec, sampleRate: SR, numberOfChannels: 2, bitrate: 192000 });
   const N = 1024; const mixLen = Math.min(mix.length, Math.ceil(S.dur * SR)); const total = padN + mixLen;
   const L = new Float32Array(total), R = new Float32Array(total); L.set(mix.getChannelData(0).subarray(0, mixLen), padN); R.set(mix.getChannelData(1).subarray(0, mixLen), padN);
-  for (let o = 0; o < total; o += N) { const n = Math.min(N, total - o); const pl = new Float32Array(n * 2); pl.set(L.subarray(o, o + n), 0); pl.set(R.subarray(o, o + n), n);
-    enc.encode(new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(o / SR * 1e6), data: pl }));
+  // AAC adds 2112 samples of priming and no edit list is written: start the encode 2112 samples in (was 44 ms late)
+  const PRIME = ac2.mux === 'aac' ? 2112 : 0;
+  for (let o = PRIME; o < total; o += N) { const n = Math.min(N, total - o); const pl = new Float32Array(n * 2); pl.set(L.subarray(o, o + n), 0); pl.set(R.subarray(o, o + n), n);
+    enc.encode(new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((o - PRIME) / SR * 1e6), data: pl }));
     if (o % (N * 200) === 0) { prog(0.6 + 0.35 * o / total); await new Promise(r => setTimeout(r, 0)); } if (err) throw err; }
   await enc.flush(); enc.close(); if (err) throw err;
   mux.finalize(); prog(1);
@@ -978,10 +1384,12 @@ async function realtime(mix, prog) {
   const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   if (!mime || !vid.captureStream) throw new Error('This browser cannot record video here. Try Chrome on desktop.');
   const a = ctx(); const dest = a.createMediaStreamDestination(); const v = document.createElement('video'); v.src = S.url; v.muted = true; v.playsInline = true;
-  await new Promise(r => v.onloadeddata = r); const vs = v.captureStream(); const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  await new Promise((r, j) => { v.onloadeddata = r; v.onerror = () => j(new Error('The video could not be played for recording.')); setTimeout(() => j(new Error('The video did not load (timeout).')), 20000); }); const vs = v.captureStream(); const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]);
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16e6 }); const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
   const done = new Promise(r => rec.onstop = r); rec.start(250); const src = a.createBufferSource(); src.buffer = mix; src.connect(dest);
-  await v.play(); src.start(); const t = setInterval(() => prog(v.currentTime / S.dur), 200); await new Promise(r => v.onended = r); clearInterval(t); rec.stop(); await done;
+  await v.play(); src.start(); const t = setInterval(() => prog(v.currentTime / S.dur), 200);
+  try { await new Promise((r, j) => { v.onended = r; v.onerror = () => j(new Error('Playback failed while recording.')); setTimeout(() => j(new Error('Recording took too long.')), (S.dur + 30) * 1000); }); }
+  finally { clearInterval(t); try { src.stop(); } catch (_) {} src.disconnect(); dest.disconnect && dest.disconnect(); if (rec.state !== 'inactive') rec.stop(); await done; }
   return { blob: new Blob(parts, { type: mime.split(';')[0] }), how: 'recorded in real time (picture re-encoded)' };
 }
 $('bExport').onclick = async () => {
@@ -996,7 +1404,7 @@ $('bExport').onclick = async () => {
     const ov = $('outVid'); if (ov.src) URL.revokeObjectURL(ov.src); ov.src = URL.createObjectURL(res.blob); $('out').hidden = false;
     $('outInfo').textContent = `${(res.blob.size / 1048576).toFixed(1)} MB · ${S.clips.length} clips · ${res.how}`;
     $('bSave').textContent = 'Save ' + S.outExt.toUpperCase();
-    setStatus('eStatus', 'Done. Check it below, then save.', 'ok'); $('s4').classList.add('done');
+    setStatus('eStatus', 'Done. Check it below, then save.', 'ok'); $('s5').classList.add('done'); S.outSig = mixSig();
   } catch (e) { console.error(e); setStatus('eStatus', 'Render failed: ' + e.message, 'err'); }
   btn.disabled = false; setTimeout(() => bar.hidden = true, 800);
 };
@@ -1004,8 +1412,17 @@ $('bExport').onclick = async () => {
    the standalone .html opened from disk) fall back to a normal browser download, so export ALWAYS works. */
 const dlReady = (async () => { try { return window.claude?.use ? await window.claude.use('downloads') : null; } catch (_) { return null; } })();
 function browserSave(name, blob) {
-  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; a.rel = 'noopener';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  const url = URL.createObjectURL(blob);
+  let doc = document;
+  try { if (window.parent !== window && window.parent.document) doc = window.parent.document; } catch (_) {}
+  const link = doc.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.rel = 'noopener';
+  link.hidden = true;
+  (doc.body || document.body).appendChild(link);
+  link.click();
+  setTimeout(() => { link.remove(); URL.revokeObjectURL(url); }, 4000);
 }
 async function saveAny(name, blob, statusId) {
   let dl = null; try { dl = await Promise.race([dlReady, new Promise(r => setTimeout(() => r(null), 1500))]); } catch (_) { dl = null; }
@@ -1016,7 +1433,11 @@ async function saveAny(name, blob, statusId) {
   try { browserSave(name, blob); setStatus(statusId, 'Downloaded ' + name, 'ok'); }
   catch (e) { setStatus(statusId, 'Download blocked here — open the standalone .html file instead. (' + (e.message || e) + ')', 'err'); }
 }
+/* what the timeline sounds like: a render is stale once this changes (moved / retimed / deleted clips, master, limiter …) */
+function mixSig() { return JSON.stringify([S.clips.map(c => [c.libId, +c.start.toFixed(4), c.inS, c.outS, c.gain, c.fadeIn, c.fadeOut, c.rate || 1]), $('master').value, $('limiter').checked, $('keepOrig').checked]); }
+setInterval(() => { if (S.outBlob && S.outSig && mixSig() !== S.outSig && !/stale/.test($('eStatus').className)) setStatus('eStatus', 'The timeline changed after this render — Save will render again with your latest clips.', 'stale'); }, 700);
 $('bSave').onclick = async () => {
+  if (S.outBlob && S.outSig && mixSig() !== S.outSig) { setStatus('eStatus', 'Rendering again with your latest timeline…'); await window.__sfx.render().catch(e => setStatus('eStatus', String(e.message || e), 'err')); }
   if (!S.outBlob) return; const name = (S.file.name.replace(/\.[^.]+$/, '') || 'video') + '_sfx.' + S.outExt;
   await saveAny(name, S.outBlob, 'eStatus');
 };
@@ -1058,7 +1479,7 @@ $('bSaveProj').onclick = async () => {
   for (const L of S.lib.filter(L => S.clips.some(c => c.libId === L.id))) { const nm = uniqueName(slug(L.name), used); map[L.id] = 'sfx/' + nm + '.wav'; files[map[L.id]] = wavBytes(L.buf); }
   const proj = { kind: 'sfx-project', version: 1, video: S.file ? S.file.name : null, duration: S.dur, fps: S.fps,
     cues: S.cues.map(c => ({ t: +c.t.toFixed(3), label: c.label || '', manual: !!c.manual })),
-    clips: S.clips.map(c => ({ name: c.name, file: map[c.libId], start: +c.start.toFixed(3), in: +c.inS.toFixed(3), out: +c.outS.toFixed(3), gain: c.gain, fadeIn: c.fadeIn, fadeOut: c.fadeOut, cue: c.cue != null ? +c.cue.toFixed(3) : null })) };
+    clips: S.clips.map(c => ({ name: c.name, file: map[c.libId], start: +c.start.toFixed(3), in: +c.inS.toFixed(3), out: +c.outS.toFixed(3), gain: c.gain, fadeIn: c.fadeIn, fadeOut: c.fadeOut, cue: c.cue != null ? +c.cue.toFixed(3) : null, rate: c.rate || 1, foot: !!c.foot })) };
   files['project.json'] = fflate.strToU8(JSON.stringify(proj, null, 2));
   await offerFile((S.file ? S.file.name.replace(/\.[^.]+$/, '') : 'project') + '_sfx_project.zip', fflate.zipSync(files, { level: 0 }), 'eStatus');
 };
@@ -1078,30 +1499,204 @@ async function openProject(f) {
   if (proj.kind === 'sfx-project') {
     S.cues = (proj.cues || []).map(c => ({ t: c.t, z: 99, manual: true, label: c.label || '' }));
     S.clips = proj.clips.filter(c => byFile[c.file]).map(c => { const L = byFile[c.file];
-      return { id: uid(), libId: L.id, name: c.name || L.name, inS: c.in ?? 0, outS: Math.min(L.dur, c.out ?? L.dur), start: c.start, gain: c.gain || 0, fadeIn: c.fadeIn || 0, fadeOut: c.fadeOut ?? 40, cue: c.cue }; });
+      return { id: uid(), libId: L.id, name: c.name || L.name, inS: c.in ?? 0, outS: Math.min(L.dur, c.out ?? L.dur), start: c.start, gain: c.gain || 0, fadeIn: c.fadeIn || 0, fadeOut: c.fadeOut ?? 40, cue: c.cue, rate: c.rate || 1, foot: !!c.foot }; });
     selectOnly(null); UNDO.length = 0; REDO.length = 0; packLanes(); renderChips(); showInsp();
     setStatus('eStatus', `Project opened: ${S.clips.length} clips, ${S.cues.length} cues.` + (S.url ? '' : ' Load the matching video in step 1.'), 'ok');
   } else setStatus('aStatus', `${Object.keys(byFile).length} sounds added from the pack.`, 'ok');
   renderLib(); drawTL(); stepState();
 }
 
+/* ---------------- MP3 (lamejs, the same encoder as the Cockpit) ---------------- */
+function mp3Of(buf) {   // 48 kHz stereo AudioBuffer -> MP3 Blob, 192 kbps. LAME's 1105-sample delay is skipped so 0 s stays 0 s.
+  const n = buf.length, L0 = buf.getChannelData(0), R0 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L0;
+  const L = new Int16Array(n), R = new Int16Array(n); for (let i = 0; i < n; i++) { const a = Math.max(-1, Math.min(1, L0[i])), b = Math.max(-1, Math.min(1, R0[i])); L[i] = a < 0 ? a * 32768 : a * 32767; R[i] = b < 0 ? b * 32768 : b * 32767; }
+  const enc = new lamejs.Mp3Encoder(2, buf.sampleRate, 192), out = [], B = 1152;
+  for (let i = Math.min(1105, n); i < n; i += B) { const d = enc.encodeBuffer(L.subarray(i, i + B), R.subarray(i, i + B)); if (d.length) out.push(new Uint8Array(d)); }
+  const f = enc.flush(); if (f.length) out.push(new Uint8Array(f)); return new Blob(out, { type: 'audio/mpeg' }); }
+function fitPeak(b) { let pk = 0; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = d[i] < 0 ? -d[i] : d[i]; if (x > pk) pk = x; } }
+  if (pk > 0.97) { const k = 0.97 / pk; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= k; } } return b; }
+$('bSfxMp3').onclick = async () => {
+  if (typeof lamejs === 'undefined') { setStatus('eStatus', 'The MP3 encoder (vendor/lame.min.js) did not load.', 'err'); return; }
+  setStatus('eStatus', 'Mixing the sound…'); try { const mix = fitPeak(await renderMix()); const name = (S.file.name.replace(/\.[^.]+$/, '') || 'video') + '_sfx.mp3';
+    await saveAny(name, mp3Of(mix), 'eStatus'); } catch (e) { setStatus('eStatus', String(e.message || e), 'err'); } };
+
+/* ---------------- step 4: edit sound — pick a part, repeat it note after note, as long as you want ---------------- */
+const E = { buf: null, name: '', inS: 0, outS: 0, peaks: null, src: null, hits: [], plan: null, t0: 0, total: 0 };
+const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], penta: [0, 2, 4, 7, 9], semi: [0], whole: [0], same: [0] };
+const edL = () => { try { return localStorage.getItem('gbc.lang') || 'vi'; } catch (_) { return 'vi'; } };
+const edT = (vi, en, ko) => ({ vi, en, ko }[edL()] || vi);
+const NOTE = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+function edNote(i) {   // semitones above the start note for hit i
+  const mode = $('eScale').value; if (mode === 'same') return 0;
+  const steps = Math.max(1, +$('eSteps').value | 0), top = $('eTop').value;
+  let k = i; if (top === 'hold') k = Math.min(i, steps - 1); else if (top === 'bounce') { const p = Math.max(1, 2 * (steps - 1)); k = i % p; if (k >= steps) k = p - k; } else k = i % steps;
+  const at = j => mode === 'semi' ? j : mode === 'whole' ? 2 * j : 12 * Math.floor(j / SCALES[mode].length) + SCALES[mode][j % SCALES[mode].length];
+  /* unstack: the same scale walked from the top down, the first hit at the start note (do si la sol fa mi re do) */
+  return $('eDir').value === 'down' ? at(steps - 1 - k) - at(steps - 1) : at(k); }
+function edPlan() {     // the hits: time, semitones, playback rate, gain
+  const len = Math.max(0.2, +$('eDur').value || 4), gap0 = Math.max(0.03, +$('eGap').value || 0.25), acc = (+$('eAcc').value || 0) / 100, st = +$('eStart').value || 0;
+  const v0 = +$('eV0').value / 100, v1 = +$('eV1').value / 100; const hits = []; let t = 0, g = gap0, i = 0;
+  while (t < len - 1e-6 && i < 2000) { const semi = st + edNote(i); hits.push({ t, i, semi, rate: Math.pow(2, semi / 12) }); t += g; g = Math.max(0.03, g * (1 - acc)); i++; }
+  hits.forEach((h, k) => { h.gain = hits.length > 1 ? v0 + (v1 - v0) * k / (hits.length - 1) : v1; h.base = h.t; const o = (E.off || {})[k]; if (o) h.t = Math.max(0, h.t + o); });
+  return { len, hits }; }
+async function edRender() {
+  const P = edPlan(), seg = Math.max(0.01, E.outS - E.inS); const last = P.hits[P.hits.length - 1]; const total = Math.max(P.len, last ? last.t + seg / last.rate : P.len) + 0.05;
+  const oc = new OfflineAudioContext(2, Math.ceil(total * SR), SR); const pb = edProc();
+  for (const h of P.hits) { const s = oc.createBufferSource(); s.buffer = pb; s.playbackRate.value = h.rate; const g = oc.createGain(); g.gain.value = h.gain; s.connect(g).connect(oc.destination); s.start(h.t, E.inS, seg); }
+  const b = fitPeak(await oc.startRendering()); E.plan = P; E.total = b.duration; $('eInfo').textContent = P.hits.length + edT(' lần lặp', ' hits', '회') + ' · ' + b.duration.toFixed(2) + ' s'; edPat(); return b; }
+/* the hits of the file: onsets of the loudness envelope (5 ms steps), at least 60 ms apart */
+function edFindHits() {
+  const d = E.buf.getChannelData(0), sr = E.buf.sampleRate, W = Math.round(sr * 0.005), n = Math.floor(d.length / W), env = new Float32Array(n);
+  for (let k = 0; k < n; k++) { let m = 0; for (let i = k * W; i < (k + 1) * W; i++) { const x = Math.abs(d[i]); if (x > m) m = x; } env[k] = m; }
+  let mx = 0; for (const v of env) mx = Math.max(mx, v); const on = [];
+  for (let k = 1; k < n; k++) { let base = 0; for (let j = Math.max(0, k - 8); j < k; j++) base = Math.max(base, env[j]);
+    if (env[k] > mx * 0.12 && env[k] > base * 1.8 + mx * 0.02 && (!on.length || k * W / sr - on[on.length - 1] > 0.06)) on.push(Math.max(0, k * W / sr - 0.004)); }
+  if (!on.length) on.push(0);
+  E.hits = on.map((t, i) => { const nx = i + 1 < on.length ? on[i + 1] : E.buf.duration; let end = nx;      // stop where it has died away (< 3 % of the peak)
+    const a = Math.floor(t * sr / W), b = Math.floor(nx * sr / W); let pk = 0; for (let k = a; k < b && k < n; k++) pk = Math.max(pk, env[k]);
+    for (let k = b - 1; k > a; k--) { if (env[k] > pk * 0.03) { end = Math.min(nx, (k + 1) * W / sr + 0.01); break; } } return { t, end }; });
+  const box = $('eHits'); box.innerHTML = '';
+  E.hits.forEach((h, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + ' · ' + h.t.toFixed(2) + 's'; b.title = 'Hit ' + (i + 1); b.onclick = () => { edSel(h.t, h.end); edHear(); }; box.append(b); }); }
+/* loudness of the chosen part: the loudest 30 ms (RMS) and the peak, in dB */
+function edLoud() {
+  const B = E.buf, d0 = B.getChannelData(0), d1 = B.numberOfChannels > 1 ? B.getChannelData(1) : d0, sr = B.sampleRate;
+  const a = Math.floor(E.inS * sr), b = Math.min(d0.length, Math.ceil(E.outS * sr)), w = Math.max(1, Math.round(0.03 * sr)); let best = 0, sum = 0, pk = 0;
+  for (let i = a; i < b; i++) { sum += (d0[i] * d0[i] + d1[i] * d1[i]) / 2; if (i - a >= w) { const j = i - w; sum -= (d0[j] * d0[j] + d1[j] * d1[j]) / 2; } if (sum > best) best = sum;
+    const v = Math.max(Math.abs(d0[i]), Math.abs(d1[i])); if (v > pk) pk = v; }
+  return { rms: 10 * Math.log10(best / Math.min(w, Math.max(1, b - a)) + 1e-12), pk: 20 * Math.log10(pk + 1e-9) }; }
+/* a quiet or spiky sound (a gem sparkle: peak −8 dB but −40 dB on average) is barely heard once it repeats. "Make quiet sounds
+   loud" raises the part until its loudest 30 ms reach −12 dB RMS (at most +30 dB); the boost slider adds −12…+24 dB on top.
+   A 2 ms look-ahead limiter keeps the peaks under −1 dB, so a loud spike does not stop the rest from coming up. */
+function edGain() { const L = edLoud(), auto = $('eAuto').checked ? Math.round(Math.max(0, Math.min(30, -12 - L.rms))) : 0; return { auto, boost: +$('eBoost').value || 0, total: auto + (+$('eBoost').value || 0), L }; }
+function edProc() {
+  const g = edGain(), key = g.total.toFixed(1); $('eBoostV').textContent = edGainText(g); if (E.pbuf && E.pkey === key && E.pfor === E.buf) return E.pbuf;
+  const B = E.buf, sr = B.sampleRate, n = B.length, chs = B.numberOfChannels, G = Math.pow(10, g.total / 20), c = 0.89;
+  const blk = Math.max(1, Math.round(sr * 0.001)), nb = Math.ceil(n / blk), req = new Float32Array(nb);
+  for (let k = 0; k < nb; k++) { let p = 0; for (let ch = 0; ch < chs; ch++) { const d = B.getChannelData(ch); for (let i = k * blk, e = Math.min(n, i + blk); i < e; i++) { const v = (d[i] < 0 ? -d[i] : d[i]) * G; if (v > p) p = v; } } req[k] = p > c ? c / p : 1; }
+  const gk = new Float32Array(nb); for (let k = 0; k < nb; k++) { let m = 1; for (let j = k - 2; j <= k + 2; j++) if (j >= 0 && j < nb && req[j] < m) m = req[j]; gk[k] = m; }
+  const rel = 1 - Math.exp(-1 / 60); for (let k = 1; k < nb; k++) if (gk[k] > gk[k - 1]) gk[k] = Math.min(gk[k], gk[k - 1] + (1 - gk[k - 1]) * rel);
+  const out = new AudioBuffer({ numberOfChannels: chs, length: n, sampleRate: sr });
+  for (let ch = 0; ch < chs; ch++) { const d = B.getChannelData(ch), o = out.getChannelData(ch);
+    for (let i = 0; i < n; i++) { const f = i / blk, k = Math.min(nb - 1, Math.floor(f)), k2 = Math.min(nb - 1, k + 1), gg = gk[k] + (gk[k2] - gk[k]) * (f - k); let v = d[i] * G * gg; o[i] = v > c ? c : v < -c ? -c : v; } }
+  E.pbuf = out; E.pkey = key; E.pfor = B; E.peaks = peaksOf(out, 1200); edDraw(); return out; }
+function edGainText(g) { const sg = v => (v > 0 ? '+' : '') + v + ' dB';
+  return edT(`file: độ to ${g.L.rms.toFixed(0)} dB, đỉnh ${g.L.pk.toFixed(0)} dB → ${g.auto ? 'tự làm to ' + sg(g.auto) + ', ' : ''}thêm ${sg(g.boost)} = ${sg(g.total)}`,
+    `file: ${g.L.rms.toFixed(0)} dB average, ${g.L.pk.toFixed(0)} dB peak → ${g.auto ? 'auto ' + sg(g.auto) + ', ' : ''}boost ${sg(g.boost)} = ${sg(g.total)}`,
+    `파일: 평균 ${g.L.rms.toFixed(0)} dB, 피크 ${g.L.pk.toFixed(0)} dB → ${g.auto ? '자동 ' + sg(g.auto) + ', ' : ''}추가 ${sg(g.boost)} = ${sg(g.total)}`); }
+function edSel(a, b) { E.inS = Math.max(0, Math.min(a, b)); E.outS = Math.min(E.buf.duration, Math.max(a, b)); if (E.outS - E.inS < 0.01) E.outS = Math.min(E.buf.duration, E.inS + 0.01); edSync(); edDraw(); edRender(); }
+function edSync() { $('eIn').value = E.inS.toFixed(2); $('eOut').value = E.outS.toFixed(2); $('eSelLen').textContent = '= ' + (E.outS - E.inS).toFixed(2) + ' s';
+  [...$('eHits').children].forEach((b, i) => { const h = E.hits[i]; b.classList.toggle('on', Math.abs(h.t - E.inS) < 0.012 && Math.abs(h.end - E.outS) < 0.012); }); }
+function edDraw() {
+  const cv = $('eWave'); if (!E.buf) return; const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const D = E.buf.duration, x = t => t / D * W, a = x(E.inS), b = x(E.outS), n = E.peaks.length / 2;
+  g.fillStyle = 'rgba(47,196,174,.16)'; g.fillRect(a, 0, b - a, H);
+  for (let px = 0; px < W; px++) { const i = Math.floor(px / W * n); const mn = E.peaks[i * 2], mx = E.peaks[i * 2 + 1];
+    g.fillStyle = (px >= a && px <= b) ? css('--wave') : css('--wave-dim'); const y1 = H / 2 - mx * H * 0.45, y2 = H / 2 - mn * H * 0.45; g.fillRect(px, y1, 1, Math.max(1, y2 - y1)); }
+  g.fillStyle = 'rgba(255,255,255,.55)'; for (const h of E.hits) { const hx = x(h.t); g.beginPath(); g.moveTo(hx - 4, 0); g.lineTo(hx + 4, 0); g.lineTo(hx, 7); g.fill(); }
+  for (const ex of [a, b]) { g.fillStyle = css('--wave'); g.fillRect(ex - 1.5, 0, 3, H); g.beginPath(); g.roundRect ? g.roundRect(ex - 6, H / 2 - 14, 12, 28, 4) : g.rect(ex - 6, H / 2 - 14, 12, 28); g.fill();
+    g.fillStyle = '#05110f'; g.fillRect(ex - 2, H / 2 - 7, 1.5, 14); g.fillRect(ex + 0.5, H / 2 - 7, 1.5, 14); }
+  if (E.src && E.src.__sel) { const t = E.inS + (ctx().currentTime - E.t0); if (t <= E.outS) { g.fillStyle = '#fff'; g.fillRect(x(t) - 1, 0, 2, H); } }
+  const r = $('eRuler'); r.width = W * dpr; r.height = r.clientHeight * dpr; const q = r.getContext('2d'); q.scale(dpr, dpr); q.clearRect(0, 0, W, r.clientHeight);
+  const step = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10].find(s => W / (D / s) > 46) || 10; q.fillStyle = css('--muted'); q.font = '10px ' + (css('--f-mono') || 'monospace');
+  for (let t = 0; t <= D + 1e-6; t += step) { const tx = x(t); q.fillRect(tx, 0, 1, 5); q.fillText(t.toFixed(step < 1 ? 2 : 0) + 's', Math.min(W - 30, tx + 2), 14); } }
+function edPat() {     // ③: one bar per hit, height = note; playhead while previewing
+  const cv = $('ePat'); const P = E.plan; if (!P || !cv.clientWidth) return; const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const T = Math.max(E.viewT || 0, E.total, 0.1), lo = Math.min(...P.hits.map(h => h.semi)), hi = Math.max(...P.hits.map(h => h.semi)), span = Math.max(1, hi - lo);
+  const bw = Math.max(2, Math.min(26, (P.hits.length > 1 ? (P.hits[1].t - P.hits[0].t) : 0.25) / T * W * 0.7));
+  g.font = '10px ' + (css('--f-mono') || 'monospace'); g.textAlign = 'center';
+  P.hits.forEach(h => { const x = h.t / T * (W - bw) + bw / 2, bh = 14 + (h.semi - lo) / span * (H - 40), y = H - 16 - bh;
+    g.globalAlpha = 0.35 + 0.65 * Math.min(1, h.gain); g.fillStyle = css('--wave'); g.fillRect(x - bw / 2, y, bw, bh); g.globalAlpha = 1;
+    if (bw >= 14) { g.fillStyle = css('--ink'); g.fillText(NOTE[((h.semi % 12) + 12) % 12], x, y - 3); } });
+  g.fillStyle = css('--muted'); g.textAlign = 'left'; g.fillText('0s', 2, H - 3); g.textAlign = 'right'; g.fillText(T.toFixed(2) + 's', W - 2, H - 3);
+  E.barGeom = { T, bw, W };
+  if (E.src && !E.src.__sel) { const t = ctx().currentTime - E.t0; if (t <= T) { g.fillStyle = '#fff'; g.fillRect(t / T * (W - bw) + bw / 2 - 1, 0, 2, H - 14); } } }
+(function edTick() { if (E.src) { edDraw(); edPat(); } requestAnimationFrame(edTick); })();
+const edStop = () => { if (E.src) { try { E.src.stop(); } catch (_) {} E.src = null; edDraw(); edPat(); } };
+function edHear() { if (!E.buf) return; const a = ctx(); edStop(); const s = a.createBufferSource(); s.buffer = edProc(); s.connect(a.destination); s.__sel = true; s.onended = () => { if (E.src === s) { E.src = null; edDraw(); } }; s.start(0, E.inS, E.outS - E.inS); E.src = s; E.t0 = a.currentTime; }
+async function edLoad(f) {
+  if (!f) return; setStatus('eStat', 'Reading ' + f.name + '…');
+  try { E.buf = await new OfflineAudioContext(2, SR, SR).decodeAudioData(await f.arrayBuffer()); }
+  catch (e) { setStatus('eStat', 'Could not read ' + f.name + ' as a sound.', 'err'); return; }
+  E.name = f.name.replace(/\.[^.]+$/, ''); E.off = {}; E.viewT = 0; $('eEven').hidden = true; E.pbuf = null; E.pkey = null; E.peaks = peaksOf(E.buf, 1200); $('eBox').hidden = false; $('eName').textContent = E.name; $('eLen').textContent = E.buf.duration.toFixed(2) + ' s';
+  edFindHits(); const h = E.hits[0]; E.inS = h.t; E.outS = h.end;
+  /* a short file (≤ 1.2 s, e.g. a gem sparkle) is ONE sound even if its sparkles look like several hits: take it whole, tail included */
+  const short = E.buf.duration <= 1.2 && E.hits.length > 1; if (short) E.outS = E.hits[E.hits.length - 1].end;
+  edSync(); edDraw(); setStatus('eStat', short ? edT('File ngắn: đang chọn cả tiếng (cả phần đuôi). Bấm một ô số để chỉ lấy một phần.', 'Short file: the whole sound is picked (tail included). Click a numbered hit to take only part of it.', '짧은 파일: 소리 전체 선택됨.') : E.hits.length > 1 ? edT(`Tìm thấy ${E.hits.length} tiếng trong file — đang chọn tiếng 1. Bấm tiếng khác để đổi.`, `${E.hits.length} hits found in the file — the first one is picked. Click another to change.`, `파일에서 ${E.hits.length}개 소리 발견 — 첫 번째 선택됨.`) : ''); $('s4').classList.add('done'); await edRender();
+  const g = edGain(); if (g.auto >= 3) setStatus('eStat', edT(`File này nhỏ (độ to ${g.L.rms.toFixed(0)} dB) — đã tự làm to +${g.auto} dB. Kéo Tăng âm lượng nếu muốn to hơn nữa.`, `This file is quiet (${g.L.rms.toFixed(0)} dB average) — made louder by +${g.auto} dB. Drag Volume boost for more.`, `작은 파일 (평균 ${g.L.rms.toFixed(0)} dB) — 자동으로 +${g.auto} dB 키움.`), 'ok'); }
+{ const d = $('eDrop'); d.onclick = () => $('eFile').click(); d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('eFile').click(); } };
+  ['dragenter', 'dragover'].forEach(ev => $('s4').addEventListener(ev, e => { e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => $('s4').addEventListener(ev, () => d.classList.remove('over')));
+  $('s4').addEventListener('drop', e => { e.preventDefault(); const f = [...(e.dataTransfer?.files || [])].find(isAudio); if (f) edLoad(f); else setStatus('eStat', 'Drop a sound file here (MP3, WAV, M4A, OGG).', 'err'); });
+  $('eFile').onchange = e => { edLoad(e.target.files[0]); e.target.value = ''; };
+  // waveform: drag a new part, drag a handle to trim, drag inside to move; double-click = whole file
+  const cv = $('eWave'); let drag = null;
+  const tAt = e => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * E.buf.duration; };
+  const pxOf = t => t / E.buf.duration * cv.clientWidth;
+  cv.onpointermove = e => { if (!E.buf) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left;
+    if (!drag) { cv.style.cursor = Math.abs(px - pxOf(E.inS)) < 8 || Math.abs(px - pxOf(E.outS)) < 8 ? 'ew-resize' : (px > pxOf(E.inS) && px < pxOf(E.outS) ? 'grab' : 'crosshair'); return; }
+    const t = tAt(e);
+    if (drag.k === 'in') E.inS = Math.min(t, E.outS - 0.01); else if (drag.k === 'out') E.outS = Math.max(t, E.inS + 0.01);
+    else if (drag.k === 'move') { const len = drag.o - drag.i; let a = drag.i + (t - drag.t); a = Math.max(0, Math.min(E.buf.duration - len, a)); E.inS = a; E.outS = a + len; }
+    else { E.inS = Math.min(drag.t, t); E.outS = Math.max(drag.t, t); }
+    edSync(); edDraw(); };
+  cv.onpointerdown = e => { if (!E.buf) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, t = tAt(e); cv.setPointerCapture(e.pointerId);
+    if (Math.abs(px - pxOf(E.inS)) < 8) drag = { k: 'in' }; else if (Math.abs(px - pxOf(E.outS)) < 8) drag = { k: 'out' };
+    else if (px > pxOf(E.inS) && px < pxOf(E.outS)) { drag = { k: 'move', t, i: E.inS, o: E.outS }; cv.style.cursor = 'grabbing'; }
+    else { drag = { k: 'new', t }; E.inS = E.outS = t; } };
+  cv.onpointerup = () => { if (!drag) return; const k = drag.k; drag = null; if (E.outS - E.inS < 0.02 && k === 'new') { const h = E.hits.find(q => E.inS >= q.t && E.inS < q.end) || { t: 0, end: E.buf.duration }; edSel(h.t, h.end); return; } edSel(E.inS, E.outS); };
+  cv.ondblclick = () => { if (E.buf) edSel(0, E.buf.duration); };
+  $('eIn').onchange = () => { if (E.buf) edSel(+$('eIn').value, E.outS); }; $('eOut').onchange = () => { if (E.buf) edSel(E.inS, +$('eOut').value); };
+  $('eHearSel').onclick = edHear; $('eAllSel').onclick = () => { if (E.buf) edSel(0, E.buf.duration); };
+  const upd = () => { $('eAccV').textContent = '· ' + (+$('eAcc').value).toFixed(1) + '%/hit'; $('eVV').textContent = '· ' + $('eV0').value + '% → ' + $('eV1').value + '%'; if (E.buf) edRender(); };
+  ['eDur', 'eGap', 'eAcc', 'eScale', 'eStart', 'eSteps', 'eTop', 'eDir', 'eV0', 'eV1'].forEach(id => $(id).addEventListener('input', upd)); upd();
+  ['eDur', 'eGap', 'eAcc'].forEach(id => $(id).addEventListener('input', () => { E.viewT = 0; }));
+  /* ③ drag the bars: left = closer together, right = further apart (every gap and the length scale together, the number of hits
+     stays); Shift = move only that bar (an offset kept per hit, "↺ Even again" clears them). Renders are throttled to one at a time. */
+  let pd = null, rBusy = false, rAgain = false;
+  const reRender = async () => { if (rBusy) { rAgain = true; return; } rBusy = true; try { await edRender(); } finally { rBusy = false; if (rAgain) { rAgain = false; reRender(); } } };
+  const pcv = $('ePat'), tOf = e => { const G = E.barGeom, r = pcv.getBoundingClientRect(); return Math.max(0, (e.clientX - r.left - G.bw / 2) / (G.W - G.bw) * G.T); };
+  const barAt = e => { const G = E.barGeom, P = E.plan; if (!G || !P) return null; const r = pcv.getBoundingClientRect(), px = e.clientX - r.left; let best = null, bd = 1e9;
+    P.hits.forEach((h, k) => { const x = h.t / G.T * (G.W - G.bw) + G.bw / 2, d = Math.abs(px - x); if (d < bd) { bd = d; best = k; } }); return bd <= Math.max(8, G.bw / 2 + 4) ? best : null; };
+  pcv.onpointermove = e => { if (!pd) { pcv.style.cursor = barAt(e) != null ? 'ew-resize' : 'default'; return; }
+    const t = tOf(e);
+    if (pd.one) { E.off = E.off || {}; E.off[pd.k] = t - pd.base; $('eEven').hidden = false; }
+    else { const f = Math.max(0.03 / pd.gap, Math.min(8, t / pd.base)); $('eGap').value = (pd.gap * f).toFixed(3); $('eDur').value = (pd.mid * f).toFixed(3); }
+    reRender(); };
+  pcv.onpointerdown = e => { const k = barAt(e); if (k == null || !E.buf) return; const P = E.plan, h = P.hits[k]; try { pcv.setPointerCapture(e.pointerId); } catch (_) {}
+    const last = P.hits[P.hits.length - 1], gapNext = P.hits.length > 1 ? last.base - P.hits[P.hits.length - 2].base : +$('eGap').value;
+    if (!e.shiftKey && k === 0) { setStatus('eStat', edT('Cột đầu luôn ở 0 s — kéo một cột khác (hoặc giữ Shift để dời riêng cột này).', 'The first bar is always at 0 s — drag another bar (or hold Shift to move just this one).', '첫 막대는 0 s 고정 — 다른 막대를 끄세요.')); return; }
+    E.viewT = E.barGeom.T; pd = { k, one: e.shiftKey, base: h.base, gap: +$('eGap').value || 0.25, mid: last.base + gapNext / 2 }; pcv.style.cursor = 'grabbing'; };
+  pcv.onpointerup = () => { if (!pd) return; pd = null; pcv.style.cursor = 'default'; reRender();
+    setStatus('eStat', edT(`Cách nhau ${(+$('eGap').value).toFixed(2)} s · dài ${(+$('eDur').value).toFixed(2)} s.`, `Gap ${(+$('eGap').value).toFixed(2)} s · length ${(+$('eDur').value).toFixed(2)} s.`, `간격 ${(+$('eGap').value).toFixed(2)} s · 길이 ${(+$('eDur').value).toFixed(2)} s.`), 'ok'); };
+  $('eEven').onclick = () => { E.off = {}; $('eEven').hidden = true; if (E.buf) reRender(); };
+  ['eAuto', 'eBoost'].forEach(id => $(id).addEventListener('input', () => { if (E.buf) edRender(); }));
+  $('ePlay').onclick = async () => { if (!E.buf) { setStatus('eStat', 'Drop a sound first.', 'err'); return; } const a = ctx(); edStop(); const b = await edRender(); const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.onended = () => { if (E.src === s) { E.src = null; edPat(); } }; s.start(); E.src = s; E.t0 = a.currentTime; };
+  $('eStop').onclick = edStop;
+  $('eMp3').onclick = async () => { if (!E.buf) { setStatus('eStat', 'Drop a sound first.', 'err'); return; } if (typeof lamejs === 'undefined') { setStatus('eStat', 'The MP3 encoder (vendor/lame.min.js) did not load.', 'err'); return; }
+    const b = await edRender(); await saveAny(slug(E.name) + ($('eDir').value === 'down' ? '_fall_' : '_rise_') + (+$('eDur').value).toFixed(1).replace('.', '_') + 's.mp3', mp3Of(b), 'eStat'); };
+  $('eToLib').onclick = async () => { if (!E.buf) { setStatus('eStat', 'Drop a sound first.', 'err'); return; } const b = await edRender(); addLib(E.name + ($('eDir').value === 'down' ? ' fall ' : ' rise ') + (+$('eDur').value).toFixed(1) + 's', b, false); renderLib(); setStatus('eStat', 'Added to the sounds of step 3 — arm it there and place it on the timeline.', 'ok'); };
+  addEventListener('resize', () => { edDraw(); edPat(); }); }
+
 /* ---------------- boot ---------------- */
 (async () => {
-  for (const [name, len, fn] of BUILTIN) { try { addLib(name, await synth(len, fn), true); } catch (e) { console.warn(name, e); } }
+  /* no built-in sounds: the library starts empty, every sound is one you dropped in (owner's request, 24/11) */
   layoutTL(); stepState();
 })();
 window.__S = S;
 // for Claude (MCP gb_run_js) and automation: the steps of the page as calls
-window.__sfx = { analyze: () => analyze(), sounds: () => S.lib.map(l => l.name), cues: () => (S.cues || []).map(c => c.t), arm: name => { const L = S.lib.find(l => l.name.toLowerCase().includes(String(name).toLowerCase())); if (L) { S.selLib = L.id; renderLib(); } return L ? L.name : null; }, add_all: name => addAllCues(name), clips: () => S.clips.length,
+try { const wn = document.getElementById('whatsNew'); if (localStorage.getItem('sfx.wnHide') === '1') wn.open = false; wn.addEventListener('toggle', () => { try { localStorage.setItem('sfx.wnHide', wn.open ? '0' : '1'); } catch (e) {} }); } catch (e) {}
+window.__sfx = { analyze: () => analyze(), sounds: () => S.lib.map(l => l.name), cues: () => (S.cues || []).map(c => c.t), arm: name => { const L = S.lib.find(l => l.name.toLowerCase().includes(String(name).toLowerCase())); if (L) { S.selLib = L.id; renderLib(); } return L ? L.name : null; }, add_all: name => addAllCues(name), clips: () => S.clips.length, footsteps: () => footFind(), foot: FT,
   load: async (name, b64) => { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); await loadVideo(new File([u], name, { type: /\.mov$/i.test(name) ? 'video/quicktime' : /\.webm$/i.test(name) ? 'video/webm' : 'video/mp4' })); },
-  render: async () => { S.outBlob = null; $('bExport').click(); for (let i = 0; i < 4000 && !S.outBlob; i++) { if (/err/.test($('eStatus').className)) throw new Error($('eStatus').textContent); await new Promise(r => setTimeout(r, 150)); } if (!S.outBlob) throw new Error('render timed out'); return { blob: S.outBlob, name: (S.file.name.replace(/\.[^.]+$/, '') || 'video') + '_sfx.' + S.outExt }; } };
+  render: async () => { if ($('bExport').disabled) throw new Error('export is not available yet (load a video first)'); S.outBlob = null; $('bExport').click(); for (let i = 0; i < 4000 && !S.outBlob; i++) { if (/err/.test($('eStatus').className)) throw new Error($('eStatus').textContent); await new Promise(r => setTimeout(r, 150)); } if (!S.outBlob) throw new Error('render timed out'); return { blob: S.outBlob, name: (S.file.name.replace(/\.[^.]+$/, '') || 'video') + '_sfx.' + S.outExt }; } };
 })();
 </script>
 
 <!--gb-icons--><script id="gb-icons">
 /* Greenbox line icons: Lucide (lucide.dev, ISC licence) in place of emoji in buttons, titles and the feature list */
 (function(){if(window.__gbIcons)return;window.__gbIcons=1;
-var I={"panel-right-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /> <path d=\"M15 3v18\" /> <path d=\"m10 15-3-3 3-3\" />","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />"},E={"⚡":"zap","⇥":"panel-right-open"},NS='http://www.w3.org/2000/svg';
+var I={"footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />","panel-right-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /> <path d=\"M15 3v18\" /> <path d=\"m10 15-3-3 3-3\" />","pointer":"<path d=\"M22 14a8 8 0 0 1-8 8\" /> <path d=\"M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2\" /> <path d=\"M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1\" /> <path d=\"M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10\" /> <path d=\"M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />"},E={"👆":"pointer","⚡":"zap","👣":"footprints","✨":"sparkles","⇥":"panel-right-open"},NS='http://www.w3.org/2000/svg';
 var K=Object.keys(E).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')});
 var RE=new RegExp('('+K.join('|')+')\uFE0F?','g');
 var SEL='button,summary,label,h1,h2,h3,h4,#gbai header,#gbai-mcp-status,#gbai-pair-state,figcaption,.tags span,.gbc-it,.gbc-gt,.gbc-dh,.gbc-crumb,nav a,[role=tab],.tab,.ptabs,.ic,.gbi-ok';

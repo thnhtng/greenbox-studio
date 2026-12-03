@@ -6172,10 +6172,10 @@ index 0000000..58040ad
 +}
 diff --git a/src/greenbox/playtest/PlayableFx.ts b/src/greenbox/playtest/PlayableFx.ts
 new file mode 100644
-index 0000000..d6d61ca
+index 0000000..4ebd035
 --- /dev/null
 +++ b/src/greenbox/playtest/PlayableFx.ts
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,288 @@
 +/*
 + * The "feel" of a playable, on top of the game in Playable.ts (which only knows stations, items and money):
 + *   objective line   what the guide points at, in words, with a progress bar while a $ pad is being paid
@@ -6271,6 +6271,7 @@ index 0000000..d6d61ca
 +  private master: GainNode | null = null
 +  private drill: GainNode | null = null
 +  private last_snd = new Map<string, number>()
++  private muted = false
 +  private readonly on_vis = (): void => { if (this.ac === null) return; if (document.hidden) void this.ac.suspend(); else void this.ac.resume() }
 +
 +  constructor (private readonly game: Playable, private readonly camera: THREE.Camera, host: HTMLElement, private readonly opts: FxOpts = {}) {
@@ -6284,12 +6285,23 @@ index 0000000..d6d61ca
 +    if (opts.tutorial === true) this.show_tut(true)
 +    game.on_fx = (kind, at, n) => { this.event(kind, at, n) }
 +    document.addEventListener('visibilitychange', this.on_vis)
++    // 🔊 / 🔇: ad networks expect a sound toggle on playables
++    const mute = document.createElement('button'); mute.type = 'button'; mute.className = 'gbfx-mute'; mute.textContent = '🔊'; mute.setAttribute('aria-label', 'Sound')
++    mute.style.cssText = 'position:absolute;right:12px;top:calc(54px + env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;border:1.5px solid #ffffff66;background:#0007;color:#fff;font:18px/1 system-ui,sans-serif;pointer-events:auto;cursor:pointer;z-index:40;display:flex;align-items:center;justify-content:center;padding:0'
++    mute.addEventListener('click', e => { e.stopPropagation(); this.muted = !this.muted; mute.textContent = this.muted ? '🔇' : '🔊'; this.unlock(); if (this.master !== null) this.master.gain.value = this.muted ? 0 : 0.55 })
++    this.root.append(mute)
 +  }
 +
 +  /** the player touched / pressed a key: the tutorial goes, the sound may start (browsers want a gesture first) */
 +  public input (): void {
 +    this.idle = 0; this.touched = true
 +    if (this.tut !== null) this.show_tut(false)
++    this.unlock()
++  }
++
++  /** start / resume the sound. A touch pointerdown is not a user gesture for the browser (only pointerup / touchend / click are),
++   *  so the runtime also calls this on those: before, phones kept the context suspended and the ad stayed silent */
++  public unlock (): void {
 +    if (this.ac === null) this.audio_start(); else if (this.ac.state === 'suspended' && !document.hidden) void this.ac.resume()
 +  }
 +
@@ -6405,7 +6417,7 @@ index 0000000..d6d61ca
 +      const AC = (window.AudioContext ?? (window as any).webkitAudioContext) as typeof AudioContext | undefined; if (AC === undefined) return
 +      const ac = new AC(); this.ac = ac
 +      const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination)
-+      this.master = ac.createGain(); this.master.gain.value = 0.55; this.master.connect(comp)
++      this.master = ac.createGain(); this.master.gain.value = this.muted ? 0 : 0.55; this.master.connect(comp)
 +      // the drill: a low saw through a low-pass, wobbling; silent until the game digs
 +      const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 62
 +      const lfo = ac.createOscillator(); lfo.frequency.value = 23; const lg = ac.createGain(); lg.gain.value = 14; lfo.connect(lg); lg.connect(o.frequency)
@@ -6454,10 +6466,10 @@ index 0000000..d6d61ca
 +}
 diff --git a/src/greenbox/playtest/PlayableRuntime.ts b/src/greenbox/playtest/PlayableRuntime.ts
 new file mode 100644
-index 0000000..aff9a0b
+index 0000000..e9fb7f7
 --- /dev/null
 +++ b/src/greenbox/playtest/PlayableRuntime.ts
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,184 @@
 +/*
 + * The exported playable: one HTML file, no server. The play test writes the map (GLB), the character (GLB with
 + * its animations) and the 2D plan into window.__GB_PLAYABLE; this runtime (bundled with three.js into
@@ -6580,6 +6592,8 @@ index 0000000..aff9a0b
 +  const end = (): void => { origin = null; move.set(0, 0); knob.style.display = 'none'; dot.style.transform = '' }
 +  renderer.domElement.addEventListener('pointerup', end); renderer.domElement.addEventListener('pointercancel', end)
 +  addEventListener('keydown', e => { keys.add(e.code); fx.input() }); addEventListener('keyup', e => keys.delete(e.code))
++  // the events a phone counts as a gesture: sound can start / resume on them (pointerdown from a finger does not count)
++  for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, () => { fx.unlock() }, { passive: true })
 +  const cam = D.cam ?? { yaw: 0, pitch: 0.75, dist: 10 }
 +  cam.pitch = Math.max(0.7, cam.pitch) // playables look down on the map
 +  const resize = (): void => { const w = innerWidth; const h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.fov = w < h ? 62 : 50; camera.updateProjectionMatrix() }
@@ -16956,10 +16970,10 @@ index 0000000..552de11
 +;(window as any).__space = new SpaceApp()
 diff --git a/src/greenbox/space/SpaceGame.ts b/src/greenbox/space/SpaceGame.ts
 new file mode 100644
-index 0000000..4f7f2ae
+index 0000000..45afe45
 --- /dev/null
 +++ b/src/greenbox/space/SpaceGame.ts
-@@ -0,0 +1,484 @@
+@@ -0,0 +1,504 @@
 +/*
 + * SPACE FIGHTER: a fighter jet in space with a chase camera (the camera sits behind the jet and follows it).
 + * One class for the Greenbox page (space.html, live preview) and for the exported playable (PlayableRuntime.ts
@@ -17095,6 +17109,17 @@ index 0000000..4f7f2ae
 +  private fire_t = 0; private gun = 1; private spawn_t = 1.2; private rock_t = 3; private shake = 0; private hurt = 0; private bank = 0
 +  private speed = 46; private raf = 0; private last = 0; private readonly ro: ResizeObserver
 +  private ac: AudioContext | null = null
++  private master: GainNode | null = null
++  private muted = false
++  private readonly unlock = (): void => {
++    if (this.ac === null) {
++      try { this.ac = new (window.AudioContext ?? (window as any).webkitAudioContext)() } catch { this.ac = null; return }
++      // a master bus with a compressor: overlapping booms and noise no longer hard-clip; the 🔇 button mutes it
++      const comp = this.ac.createDynamicsCompressor(); comp.connect(this.ac.destination); this.master = this.ac.createGain(); this.master.gain.value = this.muted ? 0 : 0.8; this.master.connect(comp)
++    }
++    if (this.ac.state === 'suspended' && !document.hidden) void this.ac.resume()
++  }
++  private readonly on_vis = (): void => { if (this.ac === null) return; if (document.hidden) void this.ac.suspend(); else void this.ac.resume() }
 +  private readonly goal: number; private readonly limit: number; private readonly hard: number
 +  private readonly L: number
 +  private disposed = false
@@ -17153,6 +17178,9 @@ index 0000000..4f7f2ae
 +    })
 +    const up = (): void => { this.drag = null }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
 +    addEventListener('keydown', this.kd); addEventListener('keyup', this.ku)
++    // phones only count pointerup / touchend / click as a gesture: start / resume the sound there too
++    for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, this.unlock, { passive: true })
++    document.addEventListener('visibilitychange', this.on_vis)
 +    this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.root); this.resize()
 +    this.camera.position.set(0, 2.4, 9.5)
 +    this.last = performance.now(); this.raf = requestAnimationFrame(this.frame)
@@ -17188,6 +17216,11 @@ index 0000000..4f7f2ae
 +    this.tut_el.innerHTML = `<div style="font-size:44px;animation:gbsp-h 1.4s ease-in-out infinite">👆</div><div>${this.m('Drag to fly · guns fire on their own', 'Kéo để lái · súng tự bắn', '드래그로 조종 · 자동 사격')}</div><div style="font-weight:600;font-size:13px;opacity:.85;margin-top:4px">${this.m(`Shoot down ${this.goal} enemy fighters`, `Bắn hạ ${this.goal} máy bay địch`, `적기 ${this.goal}대 격추`)}</div><style>@keyframes gbsp-h{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}@keyframes gbsp-p{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}</style>`
 +    if (this.auto) this.tut_el.style.display = 'none'
 +    this.ui.append(this.tut_el); this.hud()
++    const mute = document.createElement('button'); mute.type = 'button'; mute.textContent = '🔊'; mute.setAttribute('aria-label', 'Sound')
++    mute.style.cssText = 'position:absolute;right:12px;top:calc(54px + env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;border:1.5px solid #ffffff66;background:#0007;color:#fff;font:18px/1 system-ui,sans-serif;pointer-events:auto;cursor:pointer;z-index:40;display:flex;align-items:center;justify-content:center;padding:0'
++    mute.addEventListener('pointerdown', e => { e.stopPropagation() })
++    mute.addEventListener('click', e => { e.stopPropagation(); this.muted = !this.muted; mute.textContent = this.muted ? '🔇' : '🔊'; this.unlock(); if (this.master !== null) this.master.gain.value = this.muted ? 0 : 0.8 })
++    this.ui.append(mute)
 +  }
 +
 +  private hud (): void {
@@ -17202,20 +17235,20 @@ index 0000000..4f7f2ae
 +  public begin (): void {
 +    if (this.started || this.ended) return
 +    this.started = true; this.tut_el.style.opacity = '0'
-+    try { this.ac = new (window.AudioContext ?? (window as any).webkitAudioContext)() } catch { this.ac = null }
++    this.unlock()
 +  }
 +
 +  /* ---------- sound: a few oscillators, no file ---------- */
 +  private tone (f0: number, f1: number, dur: number, type: OscillatorType, vol: number): void {
 +    const a = this.ac; if (a === null || a.state !== 'running') return
 +    const o = a.createOscillator(); const g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, a.currentTime); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), a.currentTime + dur)
-+    g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur)
++    g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur); o.connect(g).connect(this.master ?? a.destination); o.start(); o.stop(a.currentTime + dur)
 +  }
 +
 +  private noise (dur: number, vol: number, cut: number): void {
 +    const a = this.ac; if (a === null || a.state !== 'running') return
 +    const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length)
-+    const s = a.createBufferSource(); s.buffer = buf; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; const g = a.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(a.destination); s.start()
++    const s = a.createBufferSource(); s.buffer = buf; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; const g = a.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(this.master ?? a.destination); s.start()
 +  }
 +
 +  /* ---------- spawning ---------- */
@@ -17439,6 +17472,7 @@ index 0000000..4f7f2ae
 +
 +  public dispose (): void {
 +    this.disposed = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); removeEventListener('keydown', this.kd); removeEventListener('keyup', this.ku)
++    for (const ev of ['pointerup', 'touchend', 'click']) removeEventListener(ev, this.unlock); document.removeEventListener('visibilitychange', this.on_vis)
 +    try { void this.ac?.close() } catch { /* already closed */ }
 +    this.scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry !== undefined) m.geometry.dispose() })
 +    this.renderer.dispose(); this.root.remove()
