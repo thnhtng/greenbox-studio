@@ -1566,7 +1566,14 @@ function hideHint(){ if(!hasVideo) $('drophint').querySelector('em').textContent
 
 /* ---------- transport / recording ---------- */
 const fmt = t => { t=Math.max(0,t||0); const m=Math.floor(t/60), s=t-m*60; return String(m).padStart(2,'0')+':'+s.toFixed(2).padStart(5,'0'); };
-function togglePlay(){ if(!hasVideo || counting) return; if(video.paused){ if(video.ended) video.currentTime=0; const p=video.play(); if(p&&p.catch) p.catch(()=>{ refreshUI(); setStatus('blocked'); }); } else video.pause(); }
+let reviewFromStart = false;
+function togglePlay(){
+  if(!hasVideo || counting || exporting) return;
+  if(!video.paused){ video.pause(); return; }
+  if(video.ended || reviewFromStart) video.currentTime=0;
+  reviewFromStart = false;
+  video.play().catch(err=>{ if(err.name!=='AbortError'){ refreshUI(); setStatus('blocked'); } });
+}
 $('playBtn').onclick = togglePlay;
 video.addEventListener('play', refreshUI); video.addEventListener('pause', refreshUI);
 video.addEventListener('ended', ()=>{ if(recording) stopRecord(); refreshUI(); });
@@ -1574,7 +1581,7 @@ video.addEventListener('seeking', ()=>{ if(recording && !seekingForRec) stopReco
 let seekingForRec=false;
 $('speed').onchange = e=>{ video.playbackRate=+e.target.value; };
 
-function setMode(m){ viewMode=m; $('mPractice').setAttribute('aria-pressed', m==='practice'); $('mReview').setAttribute('aria-pressed', m==='review'); reviewTr=new Tracker(); refreshUI(); }
+function setMode(m){ viewMode=m; if(m==='practice') reviewFromStart=false; $('mPractice').setAttribute('aria-pressed', m==='practice'); $('mReview').setAttribute('aria-pressed', m==='review'); reviewTr=new Tracker(); refreshUI(); }
 $('mPractice').onclick=()=>setMode('practice');
 $('mReview').onclick=()=>{ if(samples.length) setMode('review'); };
 
@@ -1600,7 +1607,7 @@ function startRecord(fromStart){
 function stopRecord(){
   if(counting){ clearInterval(countTimer); counting=false; $('count').hidden=true; }
   countTimer=null;
-  if(recording){ recording=false; video.pause(); if(samples.length) setMode('review'); }
+  if(recording){ recording=false; video.pause(); if(samples.length){ reviewFromStart=true; setMode('review'); } }
   tlDirty=true; refreshUI();
 }
 $('recStart').onclick=()=>startRecord(true);
@@ -1646,7 +1653,12 @@ function drawTimeline(){
   }
 }
 let scrubbing=false;
-const scrub = e=>{ if(!hasVideo||recording||counting) return; const b=tl.getBoundingClientRect(); video.currentTime=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))*video.duration; };
+const scrub = e=>{
+  if(!hasVideo || recording || counting || exporting) return;
+  reviewFromStart = false;
+  const b=tl.getBoundingClientRect();
+  video.currentTime=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))*video.duration;
+};
 tl.addEventListener('pointerdown', e=>{ scrubbing=true; tl.setPointerCapture(e.pointerId); scrub(e); });
 tl.addEventListener('pointermove', e=>{ if(scrubbing) scrub(e); });
 tl.addEventListener('pointerup', ()=>scrubbing=false);
@@ -3190,14 +3202,21 @@ $('oLand').onclick=()=>{ if(!recording&&!exporting) setOrient('landscape'); };
 
 /* ---------- transport / recording ---------- */
 const fmt=t=>{ t=Math.max(0,t||0); const m=Math.floor(t/60), s=t-m*60; return String(m).padStart(2,'0')+':'+s.toFixed(2).padStart(5,'0'); };
-function togglePlay(){ if(!hasVideo||counting) return; if(video.paused){ if(video.ended) video.currentTime=0; const p=video.play(); if(p&&p.catch) p.catch(()=>{ refreshUI(); setStatus('blocked'); }); } else video.pause(); }
+let reviewFromStart = false;
+function togglePlay(){
+  if(!hasVideo || counting || exporting) return;
+  if(!video.paused){ video.pause(); return; }
+  if(video.ended || reviewFromStart) video.currentTime=0;
+  reviewFromStart = false;
+  video.play().catch(err=>{ if(err.name!=='AbortError'){ refreshUI(); setStatus('blocked'); } });
+}
 $('playBtn').onclick=togglePlay;
 video.addEventListener('play',refreshUI); video.addEventListener('pause',refreshUI);
 video.addEventListener('ended',()=>{ if(recording) stopRecord(); refreshUI(); });
 let seekingForRec=false;
 video.addEventListener('seeking',()=>{ if(recording && !seekingForRec) stopRecord(); });
 $('speed').onchange=e=>{ video.playbackRate=+e.target.value; };
-function setMode(m){ viewMode=m; $('mPractice').setAttribute('aria-pressed',m==='practice'); $('mReview').setAttribute('aria-pressed',m==='review'); reviewSim=new Sim(); refreshUI(); }
+function setMode(m){ viewMode=m; if(m==='practice') reviewFromStart=false; $('mPractice').setAttribute('aria-pressed',m==='practice'); $('mReview').setAttribute('aria-pressed',m==='review'); reviewSim=new Sim(); refreshUI(); }
 $('mPractice').onclick=()=>setMode('practice');
 $('mReview').onclick=()=>{ if(samples.length) setMode('review'); };
 function startRecord(fromStart){
@@ -3218,7 +3237,7 @@ function startRecord(fromStart){
 function stopRecord(){
   if(counting){ clearInterval(countTimer); counting=false; $('count').hidden=true; }
   countTimer=null;
-  if(recording){ recording=false; video.pause(); if(samples.length) setMode('review'); }
+  if(recording){ recording=false; video.pause(); if(samples.length){ reviewFromStart=true; setMode('review'); } }
   tlDirty=true; bump(); refreshUI();
 }
 $('recStart').onclick=()=>startRecord(true);
@@ -3265,7 +3284,12 @@ function drawTimeline(){
     tctx.globalAlpha=1; }
 }
 let scrubbing=false;
-const scrub=e=>{ if(!hasVideo||recording||counting) return; const b=tl.getBoundingClientRect(); video.currentTime=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))*video.duration; };
+const scrub=e=>{
+  if(!hasVideo || recording || counting || exporting) return;
+  reviewFromStart = false;
+  const b=tl.getBoundingClientRect();
+  video.currentTime=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))*video.duration;
+};
 tl.addEventListener('pointerdown',e=>{ scrubbing=true; tl.setPointerCapture(e.pointerId); scrub(e); });
 tl.addEventListener('pointermove',e=>{ if(scrubbing) scrub(e); });
 tl.addEventListener('pointerup',()=>scrubbing=false);
